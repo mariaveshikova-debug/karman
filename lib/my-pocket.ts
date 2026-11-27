@@ -1,0 +1,30 @@
+interface PocketTotals {
+  total: number;
+  visiblePockets: readonly { saved: number }[];
+  otherPocketSavings: number;
+  reserved: number;
+}
+
+export function calculatePocketOverview({
+  total,
+  visiblePockets,
+  otherPocketSavings,
+  reserved,
+}: PocketTotals) {
+  const saved = visiblePockets.reduce(
+    (sum, pocket) => sum + pocket.saved,
+    otherPocketSavings,
+  );
+
+  return { total, saved, reserved, available: total - saved - reserved };
+}
+
+const rubles = new Intl.NumberFormat("ru-RU", {
+  style: "currency",
+  currency: "RUB",
+  maximumFractionDigits: 0,
+});
+
+export function formatRubles(amount: number) {
+  return rubles.format(amount);
+}

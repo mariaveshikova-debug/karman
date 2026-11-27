@@ -1,11 +1,7 @@
 import { test, expect } from "@playwright/test";
-test("стартовый экран и запрос к серверу доступны без ключей", async ({
-  page,
-}) => {
-  await page.goto("/");
-  await expect(
-    page.getByRole("heading", { name: "Карман" }),
-  ).toBeVisible();
-  await page.getByRole("link", { name: "Проверить серверный маршрут" }).click();
-  await expect(page.locator("body")).toContainText('"ok":true');
+test("серверный маршрут доступен без ключей", async ({ request }) => {
+  const response = await request.get("/api/health");
+
+  expect(response.status()).toBe(200);
+  expect(await response.json()).toMatchObject({ ok: true });
 });

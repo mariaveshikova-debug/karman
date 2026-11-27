@@ -1,25 +1,45 @@
 @import "tailwindcss";
 @theme {
- --color-primary: #5E7BBF;;
- --color-primary-hover: #86351f;
+ --color-primary: #5e7bbf;
+ --color-primary-hover: #4664a4;
  --color-on-primary: #ffffff;
+ --color-primary-ink: #203b70;
+ --color-primary-soft: #eaf0ff;
+ --color-primary-line: #d2def6;
+ --color-accent: #fef785;
+ --color-accent-hover: #e4d75d;
+ --color-accent-soft: #fffccb;
+ --color-accent-line: #e9df75;
+ --color-background: #f9fdff;
  --color-surface: #ffffff;
- --color-canvas: #f7f5f2;
- --color-muted: #eee9e2;
- --color-line: #d8d1c8;
- --color-ink: #25231f;
- --color-secondary: #625b52;
+ --color-canvas: #edf2fa;
+ --color-muted: #edf1f7;
+ --color-line: #dce4ef;
+ --color-ink: #20242c;
+ --color-secondary: #505d70;
+ --color-disabled: #e4e7ec;
+ --color-on-disabled: #556175;
  --color-danger: #a52121;
  --color-success: #276445;
- --radius-control: 0.65rem;
- --radius-card: 1.1rem;
+ --radius-control: 0.75rem;
+ --radius-card: 1rem;
+ --radius-shell: 1.5rem;
+ --radius-round: 9999px;
  --text-display: clamp(2rem, 5vw, 3.6rem);
  --text-title: 1.5rem;
  --text-body: 1rem;
  --text-caption: 0.875rem;
- --shadow-card: 0 5px 25px rgb(37 35 31 / 0.05);
+ --text-pocket-amount: clamp(2.375rem, 8vw, 3.25rem);
+ --text-pocket-page: clamp(1.75rem, 5vw, 2rem);
+ --text-pocket-heading: 1.25rem;
+ --text-pocket-label: 1.0625rem;
+ --text-pocket-small: 0.8125rem;
+ --text-pocket-nav: 0.75rem;
+ --font-sans: Arial, sans-serif;
+ --shadow-card: 0 3px 12px rgb(32 59 112 / 0.04);
+ --shadow-shell: 0 18px 52px rgb(32 59 112 / 0.09);
 }
-body { margin: 0; background: var(--color-canvas); color: var(--color-ink); font-family: Arial, sans-serif; }
+body { margin: 0; background: var(--color-canvas); color: var(--color-ink); font-family: var(--font-sans); }
 * { box-sizing: border-box; }
 button, input, select, textarea { font: inherit; }
 input, select, textarea { width:100%; border:1px solid var(--color-line); border-radius:var(--radius-control); padding:0.7rem; background:var(--color-surface); }

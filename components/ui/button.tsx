@@ -8,10 +8,12 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-on-primary hover:bg-primary-hover",
+        default:
+          "bg-accent text-ink enabled:hover:bg-accent-hover enabled:active:bg-accent-hover disabled:bg-disabled disabled:text-on-disabled disabled:opacity-100",
         outline: "border border-line bg-surface text-ink hover:bg-muted",
         ghost: "text-ink hover:bg-muted",
         destructive: "bg-danger text-on-primary",
+        preview: "text-secondary disabled:opacity-100",
       },
       size: { default: "min-h-11", sm: "min-h-9 px-3", lg: "min-h-12 px-6" },
     },
