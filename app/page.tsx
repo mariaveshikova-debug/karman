@@ -6,7 +6,7 @@ export default function Home() {
       <p className="text-caption font-semibold text-primary">
         ТЕХНИЧЕСКАЯ ГРАМОТНОСТЬ · СТАРТОВЫЙ ПРОЕКТ
       </p>
-      <h1 className="mt-5 text-display font-semibold">Мой цифровой продукт</h1>
+      <h1 className="mt-5 text-display font-semibold">Карман</h1>
       <p className="mt-5 max-w-2xl text-body text-secondary">
         Проект запущен. Здесь появится ваш продукт: начните с идеи, прочитайте
         структуру и измените заголовок руками.
