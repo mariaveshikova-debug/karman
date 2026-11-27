@@ -16,7 +16,7 @@ export function calculatePocketOverview({
     otherPocketSavings,
   );
 
-  return { total, saved, reserved, available: total - saved };
+  return { total, saved, reserved, available: total - saved - reserved };
 }
 
 const rubles = new Intl.NumberFormat("ru-RU", {
