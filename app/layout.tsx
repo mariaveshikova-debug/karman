@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./pocket-ui.css";
 export const metadata: Metadata = {
   title: "Учебный продукт",
   description: "Курс технической грамотности",

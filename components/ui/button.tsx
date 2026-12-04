@@ -4,18 +4,22 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 // shadcn/ui-style Button on Radix Slot (asChild). MIT, see THIRD_PARTY.md.
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-control px-4 py-2 text-body font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50 disabled:pointer-events-none",
+  "inline-flex items-center justify-center gap-ui-8 rounded-control px-ui-16 py-ui-8 text-body font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50 disabled:pointer-events-none",
   {
     variants: {
       variant: {
         default:
-          "bg-accent text-ink enabled:hover:bg-accent-hover enabled:active:bg-accent-hover disabled:bg-disabled disabled:text-on-disabled disabled:opacity-100",
+          "rounded-action bg-accent text-button-ink enabled:hover:bg-accent-pressed enabled:active:bg-accent-pressed disabled:bg-button-disabled disabled:text-on-button-disabled disabled:opacity-100",
         outline: "border border-line bg-surface text-ink hover:bg-muted",
         ghost: "text-ink hover:bg-muted",
         destructive: "bg-danger text-on-primary",
-        preview: "text-secondary disabled:opacity-100",
+        preview: "text-secondary font-normal disabled:opacity-100",
       },
-      size: { default: "min-h-11", sm: "min-h-9 px-3", lg: "min-h-12 px-6" },
+      size: {
+        default: "min-h-control-md",
+        sm: "min-h-control-sm px-ui-12",
+        lg: "min-h-control-lg px-ui-24",
+      },
     },
     defaultVariants: { variant: "default", size: "default" },
   },

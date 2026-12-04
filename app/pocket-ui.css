@@ -1,0 +1,136 @@
+.pocket-shell {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, var(--container-pocket));
+  min-height: 100dvh;
+  margin-inline: auto;
+  background: var(--color-background);
+}
+
+.pocket-main {
+  display: grid;
+  gap: var(--spacing-ui-16);
+  padding: var(--spacing-ui-20) var(--spacing-ui-16) var(--spacing-ui-16);
+}
+
+.pocket-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-ui-8);
+}
+
+.pocket-header { padding: 0 var(--spacing-ui-4) var(--spacing-ui-2); }
+
+.pocket-header h1 {
+  font-size: var(--text-pocket-page);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--leading-page);
+}
+
+.pocket-wordmark {
+  margin-bottom: var(--spacing-ui-4);
+  color: var(--color-primary-ink);
+  font-size: var(--text-pocket-small);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--tracking-wordmark);
+  text-transform: uppercase;
+}
+
+.pocket-panel {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.pocket-icon {
+  display: inline-block;
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  background-color: currentColor;
+  mask: var(--pocket-icon) center / contain no-repeat;
+}
+
+.pocket-icon-tile {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  place-items: center;
+  border-radius: var(--radius-control);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-ink);
+}
+
+.pocket-icon-tile--piggy,
+.pocket-icon-tile--gift {
+  background: var(--color-accent-soft);
+  color: var(--color-ink);
+}
+
+.pocket-nav {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: end;
+  margin-top: auto;
+  border-top: 1px solid var(--color-line);
+  background: var(--color-surface);
+  padding: var(--spacing-ui-6) var(--spacing-ui-4) max(var(--spacing-ui-8), env(safe-area-inset-bottom));
+}
+
+.pocket-nav .pocket-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-ui-4);
+  border-radius: var(--radius-control);
+  padding: var(--spacing-ui-2);
+  color: var(--color-secondary);
+  font-size: var(--text-pocket-nav);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--leading-heading);
+  text-align: center;
+}
+
+.pocket-nav-item:focus-visible { outline: 2px solid var(--color-primary); outline-offset: var(--spacing-ui-2); }
+
+.pocket-nav .pocket-nav-item[aria-current="page"] {
+  color: var(--color-primary-ink);
+  font-weight: var(--font-weight-bold);
+}
+
+.pocket-nav-symbol {
+  display: grid;
+  width: 2.375rem;
+  height: 1.75rem;
+  place-items: center;
+}
+
+[aria-current="page"] .pocket-nav-symbol {
+  border-radius: var(--radius-control);
+  background: var(--color-primary-soft);
+}
+
+.pocket-nav-record .pocket-nav-symbol {
+  width: 2.625rem;
+  height: 2.625rem;
+  margin-top: calc(-1 * var(--spacing-ui-10));
+  border-radius: var(--radius-round);
+  background: var(--color-disabled);
+  color: var(--color-on-disabled);
+}
+
+@media (min-width: 37rem) {
+  .pocket-shell {
+    min-height: 0;
+    margin-block: var(--spacing-ui-24);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-shell);
+    box-shadow: var(--shadow-shell);
+  }
+
+  .pocket-main { padding: var(--spacing-ui-24) var(--spacing-ui-24) var(--spacing-ui-16); }
+  .pocket-nav { border-radius: 0 0 var(--radius-shell) var(--radius-shell); }
+}
