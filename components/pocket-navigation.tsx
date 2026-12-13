@@ -2,15 +2,17 @@ import Link from "next/link";
 import { PocketIcon, type PocketIconName } from "@/components/pocket-icon";
 import { Button } from "@/components/ui/button";
 
-const sections: { label: string; icon: PocketIconName; href?: string; section?: "home" | "expense" }[] = [
+export type PocketSection = "home" | "expense" | "history";
+
+const sections: { label: string; icon: PocketIconName; href?: string; section?: PocketSection }[] = [
   { label: "Мой карман", icon: "home", href: "/", section: "home" },
   { label: "Планы", icon: "calendar" },
   { label: "Записать", icon: "plus", href: "/expenses/new", section: "expense" },
-  { label: "История", icon: "clock" },
+  { label: "История", icon: "clock", href: "/history", section: "history" },
   { label: "Счета", icon: "wallet" },
 ];
 
-export function PocketNavigation({ currentSection }: { currentSection: "home" | "expense" }) {
+export function PocketNavigation({ currentSection }: { currentSection: PocketSection }) {
   return (
     <nav className="pocket-nav" aria-label="Нижняя навигация">
       {sections.map(({ label, icon, href, section }) => {

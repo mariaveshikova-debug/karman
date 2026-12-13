@@ -7,6 +7,11 @@
  --color-primary-ink: #203b70;
  --color-primary-soft: #eaf0ff;
  --color-primary-line: #d2def6;
+ --color-nav-record: var(--color-primary);
+ --color-on-nav-record: var(--color-on-primary);
+ --color-balance: #badaff;
+ --color-balance-line: color-mix(in srgb, var(--color-primary) 40%, transparent);
+ --color-ui-secondary: #e1e6f0;
  --color-accent: #fef785;
  --color-accent-pressed: #e5d95f;
  --color-accent-soft: #fffccb;
@@ -14,7 +19,7 @@
  --color-background: #f9fdff;
  --color-surface: #ffffff;
  --color-canvas: #edf2fa;
- --color-muted: #edf1f7;
+ --color-muted: #e9eef8;
  --color-line: #dce4ef;
  --color-ink: #20242c;
  --color-secondary: #505d70;
@@ -25,6 +30,7 @@
  --color-on-button-disabled: #9ca3af;
  --color-danger: #a52121;
  --color-success: #276445;
+ --color-success-badge: #83c249;
 
  --spacing-ui-2: 0.125rem;
  --spacing-ui-4: 0.25rem;

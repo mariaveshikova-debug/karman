@@ -60,13 +60,22 @@
   flex: none;
   place-items: center;
   border-radius: var(--radius-control);
-  background: var(--color-primary-soft);
-  color: var(--color-primary-ink);
+  background: var(--color-muted);
+  color: var(--color-ink);
 }
 
 .pocket-icon-tile--piggy,
 .pocket-icon-tile--gift {
-  background: var(--color-accent-soft);
+  background: var(--color-background);
+}
+
+.pocket-status-success {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  padding: var(--spacing-ui-4);
+  border-radius: var(--radius-control);
+  background: var(--color-success-badge);
   color: var(--color-ink);
 }
 
@@ -132,8 +141,8 @@
   grid-template-columns: repeat(5, minmax(0, 1fr));
   align-items: end;
   margin-top: auto;
-  border-top: 1px solid var(--color-line);
-  background: var(--color-surface);
+  border-top: 1px solid var(--color-ui-secondary);
+  background: var(--color-background);
   padding: var(--spacing-ui-6) var(--spacing-ui-4) max(var(--spacing-ui-8), env(safe-area-inset-bottom));
 }
 
@@ -167,7 +176,7 @@
 
 [aria-current="page"] .pocket-nav-symbol {
   border-radius: var(--radius-control);
-  background: var(--color-primary-soft);
+  background: var(--color-muted);
 }
 
 .pocket-nav-record .pocket-nav-symbol {
@@ -175,13 +184,12 @@
   height: 2.625rem;
   margin-top: calc(-1 * var(--spacing-ui-10));
   border-radius: var(--radius-round);
-  background: var(--color-disabled);
-  color: var(--color-on-disabled);
+  background: var(--color-nav-record);
+  color: var(--color-on-nav-record);
 }
 
-.pocket-nav-record[aria-current="page"] .pocket-nav-symbol {
-  background: var(--color-accent);
-  color: var(--color-button-ink);
+.pocket-nav-record:hover .pocket-nav-symbol {
+  background: var(--color-primary-hover);
 }
 
 @media (min-width: 37rem) {

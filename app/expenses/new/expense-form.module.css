@@ -6,6 +6,10 @@
   min-width: 0;
 }
 
+.form[hidden] {
+  display: none;
+}
+
 .field,
 .confirmation {
   display: grid;
@@ -24,7 +28,8 @@
   min-width: 0;
   min-height: var(--spacing-control-lg);
   color: var(--color-ink);
-  background-color: var(--color-surface);
+  background-color: var(--color-background);
+  border-color: var(--color-ui-secondary);
   font-size: var(--text-body);
 }
 
@@ -52,10 +57,10 @@
   align-items: center;
   gap: var(--spacing-ui-8);
   padding-inline: var(--spacing-ui-16);
-  border: 1px solid var(--color-primary-line);
+  border: 1px solid var(--color-ui-secondary);
   border-radius: var(--radius-card);
-  background-color: var(--color-primary-soft);
-  color: var(--color-primary-ink);
+  background-color: var(--color-background);
+  color: var(--color-ink);
   font-size: var(--text-pocket-amount);
   font-weight: var(--font-weight-bold);
   line-height: var(--leading-amount);
@@ -98,7 +103,10 @@
 }
 
 .confirmation h2 {
-  color: var(--color-success);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-ui-8);
+  color: var(--color-ink);
   font-size: var(--text-title);
   font-weight: var(--font-weight-bold);
   overflow-wrap: anywhere;
@@ -119,9 +127,9 @@
 }
 
 .receipt .receiptAmount {
-  background-color: var(--color-primary-soft);
-  border-color: var(--color-primary-line);
-  color: var(--color-primary-ink);
+  background-color: var(--color-balance);
+  border-color: var(--color-balance);
+  color: var(--color-ink);
 }
 
 .receiptAmount dd {

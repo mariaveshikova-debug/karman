@@ -11,6 +11,7 @@ export const buttonVariants = cva(
         default:
           "rounded-action bg-accent text-button-ink not-disabled:hover:bg-accent-pressed not-disabled:active:bg-accent-pressed disabled:bg-button-disabled disabled:text-on-button-disabled disabled:opacity-100",
         outline: "border border-line bg-surface text-ink hover:bg-muted",
+        secondary: "rounded-action bg-ui-secondary text-ink not-disabled:hover:bg-muted",
         ghost: "text-ink hover:bg-muted",
         destructive: "bg-danger text-on-primary",
         preview: "text-secondary font-normal disabled:opacity-100",

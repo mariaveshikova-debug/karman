@@ -20,6 +20,7 @@ export default async function NewExpensePage({ searchParams }: PageProps<"/expen
         <ExpenseReceipt
           expense={expenseExample}
           available={calculateOverviewAfterExpenses(getPocketBudget(null), expenseExample.amountKopecks).available}
+          historyHref="/history?state=success"
         />
       ) : (
         <ExpenseForm key={submit === "error" ? "error" : "form"} today={today} showSubmitError={submit === "error"} />

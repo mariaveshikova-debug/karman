@@ -6,12 +6,18 @@
 
 .pocket-panel.pocket-available {
   padding: var(--spacing-ui-14) var(--spacing-ui-16);
-  border-color: var(--color-primary-line);
-  background: var(--color-primary-soft);
-  color: var(--color-primary-ink);
+  border-color: var(--color-accent-line);
+  background: var(--color-accent);
+  color: var(--color-button-ink);
 }
 
-.pocket-balance { padding: var(--spacing-ui-14) var(--spacing-ui-16) 0; }
+.pocket-panel.pocket-balance {
+  padding: var(--spacing-ui-14) var(--spacing-ui-16) 0;
+  border-color: var(--color-balance);
+  background: var(--color-balance);
+}
+
+.pocket-available .pocket-description { color: inherit; }
 
 .pocket-metric-label {
   font-size: var(--text-pocket-label);
@@ -39,7 +45,7 @@
   gap: var(--spacing-ui-8);
   margin-top: var(--spacing-ui-12);
   padding-block: var(--spacing-ui-12);
-  border-block: 1px solid var(--color-line);
+  border-block: 1px solid var(--color-balance-line);
   font-size: var(--text-caption);
 }
 
@@ -82,12 +88,12 @@
 }
 
 .pocket-purchase {
-  border-color: var(--color-accent-line);
-  background: var(--color-accent-soft);
+  border-color: var(--color-ui-secondary);
+  background: var(--color-ui-secondary);
   color: var(--color-ink);
 }
 
-.pocket-purchase .pocket-icon-tile { background: var(--color-accent); color: inherit; }
+.pocket-purchase .pocket-icon-tile { background: var(--color-background); color: inherit; }
 .pocket-advice .pocket-icon-tile { background: var(--color-surface); }
 
 .pocket-section-heading {
@@ -114,12 +120,13 @@
   gap: var(--spacing-ui-10);
 }
 
-.pocket-saving {
+.pocket-panel.pocket-saving {
   display: grid;
   align-content: start;
   gap: var(--spacing-ui-10);
   height: 100%;
   padding: var(--spacing-ui-10);
+  background: var(--color-muted);
 }
 
 .pocket-saving-heading {
@@ -128,7 +135,11 @@
   gap: var(--spacing-ui-8);
 }
 
-.pocket-saving-heading .pocket-icon-tile { width: 2rem; height: 2rem; }
+.pocket-saving-heading .pocket-icon-tile {
+  width: 2rem;
+  height: 2rem;
+  background: var(--color-background);
+}
 
 .pocket-saving h3,
 .pocket-plan h3 {
@@ -147,14 +158,17 @@
   appearance: none;
   border: 0;
   border-radius: var(--radius-control);
-  background: var(--color-muted);
+  background: var(--color-ui-secondary);
 }
 
-.pocket-saving progress::-webkit-progress-bar { background: var(--color-muted); }
+.pocket-saving progress::-webkit-progress-bar { background: var(--color-ui-secondary); }
 .pocket-saving progress::-webkit-progress-value { background: var(--color-primary); }
 .pocket-saving progress::-moz-progress-bar { background: var(--color-primary); }
 
-.pocket-plans { padding-inline: var(--spacing-ui-12); }
+.pocket-panel.pocket-plans {
+  padding-inline: var(--spacing-ui-12);
+  background: var(--color-background);
+}
 
 .pocket-plan {
   display: grid;

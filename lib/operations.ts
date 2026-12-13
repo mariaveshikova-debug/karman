@@ -15,7 +15,7 @@ export type ExpenseField = "amount" | "title" | "account" | "category" | "date" 
 export type ExpenseFields = Record<ExpenseField, string>;
 export type ExpenseErrors = Partial<Record<ExpenseField, string>>;
 
-interface ExpenseDraft {
+export interface ExpenseDraft {
   type: "expense";
   currency: "RUB";
   amountKopecks: number;
@@ -44,6 +44,19 @@ function isCalendarDate(value: unknown): value is string {
     && new Date(value).toJSON()?.slice(0, 10) === value;
 }
 
+export function formatExpenseDate(date: string): string {
+  const [year, month, day] = date.split("-");
+  return `${day}.${month}.${year}`;
+}
+
+function parseExpenseDate(value: string): string | null {
+  const match = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(value.trim());
+  if (!match) return null;
+  const [, day, month, year] = match;
+  const date = `${year}-${month}-${day}`;
+  return isCalendarDate(date) ? date : null;
+}
+
 function hasOption<T extends object>(options: T, value: unknown): value is keyof T {
   return typeof value === "string" && Object.hasOwn(options, value);
 }
@@ -55,7 +68,8 @@ export function validateExpense(
   const amountKopecks = parseExpenseAmount(fields.amount);
   const title = fields.title.trim();
   const comment = fields.comment.trim();
-  const { account: accountId, category: categoryId, date } = fields;
+  const { account: accountId, category: categoryId } = fields;
+  const date = parseExpenseDate(fields.date);
   const validAccount = hasOption(expenseAccounts, accountId);
   const validCategory = hasOption(expenseCategories, categoryId);
   const errors: ExpenseErrors = {};
@@ -64,10 +78,11 @@ export function validateExpense(
   if (!title || title.length > 80) errors.title = "Укажи название длиной от 1 до 80 символов.";
   if (!validAccount) errors.account = "Выбери счёт.";
   if (!validCategory) errors.category = "Выбери категорию.";
-  if (!isCalendarDate(date) || date > today) errors.date = "Укажи дату расхода не позднее сегодняшней.";
+  if (!date) errors.date = "Укажи существующую дату в формате ДД.ММ.ГГГГ.";
+  else if (date > today) errors.date = "Дата расхода не может быть позже сегодняшней.";
   if (comment.length > 300) errors.comment = "Сократи комментарий до 300 символов.";
 
-  if (Object.keys(errors).length || !validAccount || !validCategory) return { errors };
+  if (Object.keys(errors).length || !validAccount || !validCategory || !date) return { errors };
   return {
     expense: { type: "expense", currency: "RUB", amountKopecks, title, accountId, categoryId, date, comment },
   };

@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
-import { PocketNavigation } from "@/components/pocket-navigation";
+import { PocketNavigation, type PocketSection } from "@/components/pocket-navigation";
 
 interface PocketShellProps {
   title: string;
   children: ReactNode;
-  currentSection?: "home" | "expense";
+  currentSection?: PocketSection;
 }
 
 export function PocketShell({ title, children, currentSection = "home" }: PocketShellProps) {

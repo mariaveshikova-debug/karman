@@ -4,6 +4,7 @@ export type PocketIconName =
   | "bulb"
   | "calendar"
   | "cart"
+  | "check"
   | "chevron"
   | "clock"
   | "gift"

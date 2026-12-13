@@ -1,6 +1,6 @@
 # Дизайн-система «Кармана» · КТ-2
 
-Светлый фон, синие информационные акценты и жёлтая основная кнопка сохраняют фирменную палитру «Кармана». На главной доступная сумма остаётся первым показателем. Последовательность блоков следует вайрфрейму V2. [Токены и ассеты UI-кита в Figma](https://www.figma.com/design/jWMYmnjczf0J8U2VT4mj6q/?node-id=228-131) · [Button](https://www.figma.com/design/jWMYmnjczf0J8U2VT4mj6q/?node-id=233-523) · [Error Message](https://www.figma.com/design/jWMYmnjczf0J8U2VT4mj6q/?node-id=40000021-191)
+Основной источник продуктовых сценариев и цветовых ролей — страница «UI Карман». В вебе используем утверждённые типографику, иконки, компоненты и мобильную компоновку. На главной доступная сумма остаётся первым показателем. [UI Карман](https://www.figma.com/design/tp7dM185osN4FrHu3d6mM4/?node-id=40002063-131) · [Правила сценариев](docs/specs/ui-karman-scenarios.md) · [Базовый UI-кит](https://www.figma.com/design/jWMYmnjczf0J8U2VT4mj6q/?node-id=228-131) · [Error Message](https://www.figma.com/design/jWMYmnjczf0J8U2VT4mj6q/?node-id=40000021-191)
 
 Локальные материалы для сверки. [Токены](docs/design/ui-kit-tokens.png) · [Button](docs/design/ui-kit-button.png) · [Вайрфрейм V2](docs/design/home-v2.png) · [Мудборд](docs/design/moodboard.png)
 
@@ -10,21 +10,26 @@
 
 | Токен CSS | Значение | Стиль в UI-ките |
 | --- | --- | --- |
-| `--color-background` | `#F9FDFF` | Figma Variable `background` |
-| `--color-primary` | `#5E7BBF` | Figma Variable `primary` |
-| `--color-accent` | `#FEF785` | Figma Variable `accent`, заливка Button / Default |
+| `--color-background` | `#F9FDFF` | «UI Карман» — `bg/surface`, фон, навигация, поля и строки истории |
+| `--color-primary` | `#5E7BBF` | «UI Карман» — `bg/brand`, центральная кнопка и прогресс накоплений |
+| `--color-accent` | `#FEF785` | «UI Карман» — `bg/accent`, основное действие и карточка «Можно потратить» |
 | `--color-button-ink` | `#202124` | Figma Variable `text-primary`, текст Button / Default и pressed |
 | `--color-accent-pressed` | `#E5D95F` | Заливка Button / pressed. В веб также применяется при наведении |
 | `--color-button-disabled` | `#E5E7EB` | Заливка Button / Disabled |
 | `--color-on-button-disabled` | `#9CA3AF` | Текст Button / Disabled |
 | `--color-primary-hover`, `--color-on-primary` | `#4664A4`, `#FFFFFF` | Веб, взаимодействие и текст на тёмной заливке |
 | `--color-primary-ink`, `--color-primary-soft`, `--color-primary-line` | `#203B70`, `#EAF0FF`, `#D2DEF6` | Веб, текст, фон и контур синего информационного блока |
+| `--color-nav-record`, `--color-on-nav-record` | `var(--color-primary)`, `var(--color-on-primary)` | «UI Карман» — `Navigation/Add`, синий круг и белый плюс |
+| `--color-balance` | `#BADAFF` | «UI Карман» — `bg/balance`, общий баланс и итоговая сумма в карточке результата |
+| `--color-balance-line` | `color-mix(in srgb, var(--color-primary) 40%, transparent)` | «UI Карман» — разделители на карточке общего баланса: `bg/brand` с непрозрачностью 40% |
+| `--color-ui-secondary` | `#E1E6F0` | «UI Карман» — `bg/secondary`, вторичное действие, вкладки, нейтральная карточка проверки и контуры полей |
 | `--color-accent-soft`, `--color-accent-line` | `#FFFCCB`, `#E9DF75` | Веб, фон и контур жёлтой карточки |
 | `--color-surface`, `--color-canvas` | `#FFFFFF`, `#EDF2FA` | Веб, поверхность карточек и фон за оболочкой |
-| `--color-muted`, `--color-line` | `#EDF1F7`, `#DCE4EF` | Веб, приглушённый фон и разделители |
+| `--color-muted`, `--color-line` | `#E9EEF8`, `#DCE4EF` | «UI Карман» — `bg/icon-soft` для плиток и карточек накоплений. `--color-line` — контуры веб-компонентов |
 | `--color-ink`, `--color-secondary` | `#20242C`, `#505D70` | Веб, основной и вторичный текст |
-| `--color-disabled`, `--color-on-disabled` | `#E4E7EC`, `#556175` | Веб, неактивное действие навигации |
+| `--color-disabled`, `--color-on-disabled` | `#E4E7EC`, `#556175` | Веб, нейтральные цвета недоступных действий |
 | `--color-danger`, `--color-success` | `#A52121`, `#276445` | Веб, семантические цвета обратной связи |
+| `--color-success-badge` | `#83C249` | «UI Карман» — зелёная плитка успешной проверки: `bg/successful` (`#A4F25B`) под чёрным слоем 20%. Галочка тёмная |
 | `--spacing-ui-8` | `0.5rem` (8 px) | Figma Variable `spacing-8`, вертикальный отступ Button |
 | `--spacing-ui-16` | `1rem` (16 px) | Figma Variable `spacing-16`, горизонтальный отступ Button и шаг между блоками |
 | `--spacing-ui-24` | `1.5rem` (24 px) | Figma Variable `spacing-24` |
@@ -50,6 +55,7 @@
 
 - Собирай экраны из общей оболочки `PocketShell`, кнопок `Button`, навигации `PocketNavigation`, иконок `PocketIcon` и поверхности `.pocket-panel`. Общие стили лежат в `app/pocket-ui.css`, стили финансового обзора — в `app/my-pocket.css`. Контурные SVG используют сетку 24 × 24, штрих 1,75 и скруглённые концы. Иконки наследуют цвет контекста. Исходники лежат в `public/assets/icons/`, логотип — в `public/assets/brand/karman.svg`.
 - Оставляй одно основное жёлтое действие на экран или форму. Навигация использует ссылки, отправка и повтор запроса — кнопки. Текущий раздел обозначается `aria-current="page"`; фокус с клавиатуры визуально различим.
+- Синий «+» с белой иконкой открывает запись операции. Текущий раздел отмечен отдельно. Успех сопровождается зелёной плиткой с галочкой и текстом. Нехватку средств в проверке покупки показывай как нейтральный результат с суммой нехватки и доступными действиями.
 - Проектируй все экраны КТ-2 в мобильном формате. До `37rem` (592 px) оболочка занимает всю ширину окна. От этого порога на планшете и компьютере она центрируется и ограничивается токеном `--container-pocket` (576 px). Сохраняй порядок чтения, нижнюю навигацию и перенос текста без горизонтальной прокрутки на 375, 768 и 1440 px.
 - На «Моём кармане» карточки «Можно потратить» и «Всего денег» идут друг за другом на любой ширине. Доступная сумма остаётся первой в визуальном порядке и в разметке. Между основными блоками сохраняется отступ 16 px.
 - В форме «Записать расход» используй видимые подписи полей, основное действие и обратную связь рядом с формой. При ошибке сохраняй введённые значения и давай повторить отправку. В «Истории операций» выводи название, категорию, дату и сумму в повторяемых строках. Для сумм используй табличные цифры.

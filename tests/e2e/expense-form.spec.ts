@@ -7,7 +7,8 @@ test("расход записывается один раз и уменьшае�
   await expect(page.getByRole("navigation").getByRole("link", { name: "Записать" })).toHaveAttribute("aria-current", "page");
 
   const amount = page.getByLabel("Сумма");
-  await page.getByRole("button", { name: "Записать расход" }).click();
+  await expect(page.getByLabel("Дата")).toHaveValue(/^\d{2}\.\d{2}\.\d{4}$/);
+  await page.getByRole("button", { name: "Показать изменения" }).click();
   await expect(amount).toBeFocused();
   await expect(amount).toHaveAttribute("aria-invalid", "true");
   await amount.fill("125,50");
@@ -15,6 +16,13 @@ test("расход записывается один раз и уменьшае�
   await page.getByLabel("Оплачено со счёта").selectOption("card");
   await page.getByLabel("Категория").selectOption("groceries");
   await page.getByLabel("Комментарий").fill("По дороге домой");
+  await page.getByRole("button", { name: "Показать изменения" }).click();
+  const preview = page.getByRole("region", { name: "Изменения после расхода" });
+  await expect(preview).toContainText("19 874,5 ₽");
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith("karman:expense:")))).toEqual([]);
+  await page.getByRole("button", { name: "Вернуться к форме" }).click();
+  await expect(page.getByLabel("Комментарий")).toHaveValue("По дороге домой");
+  await page.getByRole("button", { name: "Показать изменения" }).click();
   await page.getByRole("button", { name: "Записать расход" }).click();
 
   const receipt = page.getByRole("region", { name: "Расход сохранён" });
@@ -49,6 +57,7 @@ test("отказ сохранения оставляет поля заполне
   await page.getByRole("button", { name: "Повторить" }).click();
   await expect(title).toHaveValue("Продукты на ужин");
   await expect(page.getByLabel("Сумма")).toHaveValue("600");
+  await expect(page.getByLabel("Дата")).toHaveValue("30.10.2026");
   expect(await page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith("karman:expense:")))).toEqual([]);
   await page.getByRole("button", { name: "Повторить" }).click();
   await expect(page.getByRole("region", { name: "Расход сохранён" })).toContainText("Продукты на ужин");
