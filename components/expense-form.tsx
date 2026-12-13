@@ -9,6 +9,7 @@ import { readInitialBalance } from "@/lib/initial-balance";
 import { calculateOverviewAfterExpenses, formatRubles } from "@/lib/my-pocket";
 import { getPocketBudget } from "@/lib/my-pocket-demo";
 import { expenseExampleFields } from "@/lib/operations-demo";
+import { checkExpenseBalance, expenseBalanceMessages, type ExpenseBalanceError } from "@/lib/expense-balance";
 import {
   expenseAccounts,
   expenseCategories,
@@ -16,6 +17,7 @@ import {
   getRecordedExpenseTotal,
   saveExpense,
   validateExpense,
+  validateExpenseWithOptions,
   type ExpenseDraft,
   type ExpenseErrors,
   type ExpenseField,
@@ -24,19 +26,21 @@ import {
 } from "@/lib/operations";
 
 interface ReceiptProps {
-  expense: ExpenseOperation;
+  expense: ExpenseOperation<string, string>;
   available: number;
   historyHref?: string;
+  accountName?: string;
+  editing?: boolean;
 }
 
-export function ExpenseReceipt({ expense, available, historyHref = "/history" }: ReceiptProps) {
+export function ExpenseReceipt({ expense, available, historyHref = "/history", accountName, editing }: ReceiptProps) {
   const heading = useId();
   return (
     <section className={styles.receipt} aria-labelledby={heading}>
       <div className={styles.confirmation} role="status">
         <h2 id={heading}>
           <span className="pocket-status-success"><PocketIcon name="check" /></span>
-          Расход сохранён
+          {editing ? "Изменения сохранены" : "Расход сохранён"}
         </h2>
         <p>{expense.title}</p>
       </div>
@@ -47,7 +51,7 @@ export function ExpenseReceipt({ expense, available, historyHref = "/history" }:
         </div>
         <div className={`pocket-panel ${styles.receiptRow}`}>
           <dt>Оплачено со счёта</dt>
-          <dd>{expenseAccounts[expense.accountId]}</dd>
+          <dd>{accountName ?? expenseAccounts[expense.accountId as keyof typeof expenseAccounts]}</dd>
         </div>
         <div className={`pocket-panel ${styles.receiptRow}`}>
           <dt>Можно потратить</dt>
@@ -76,14 +80,31 @@ function Field({
   );
 }
 
-export function ExpenseForm({ today, showSubmitError }: { today: string; showSubmitError: boolean }) {
+interface LiveExpenseForm {
+  accounts: Record<string, string>;
+  categories: Record<string, string>;
+  balances: Record<string, number>;
+  totalKopecks: number;
+  previous?: { fields: ExpenseFields; expense: ExpenseOperation<string, string> };
+  persist: (id: string, fields: ExpenseFields) => Promise<ReceiptProps | { balanceError: ExpenseBalanceError } | null>;
+}
+
+export function ExpenseForm({
+  today, showSubmitError, live,
+}: { today: string; showSubmitError: boolean; live?: LiveExpenseForm }) {
   const formId = useId();
   const [errors, setErrors] = useState<ExpenseErrors>({});
   const [submitError, setSubmitError] = useState(showSubmitError);
+  const [balanceError, setBalanceError] = useState<ExpenseBalanceError | null>(null);
   const [receipt, setReceipt] = useState<ReceiptProps | null>(null);
-  const [preview, setPreview] = useState<{ expense: ExpenseDraft; before: number; after: number } | null>(null);
+  const [preview, setPreview] = useState<{
+    expense: ExpenseDraft<string, string>; fields: ExpenseFields; before: number; after: number;
+  } | null>(null);
+  const [saving, setSaving] = useState(false);
   const submitted = useRef(false);
-  const initialFields = showSubmitError ? expenseExampleFields : undefined;
+  const running = useRef(false);
+  const requestId = useRef<string | null>(null);
+  const initialFields = live?.previous?.fields ?? (showSubmitError ? expenseExampleFields : undefined);
 
   function control(name: ExpenseField) {
     const id = `${formId}-${name}`;
@@ -99,6 +120,7 @@ export function ExpenseForm({ today, showSubmitError }: { today: string; showSub
     event.preventDefault();
     if (submitted.current) return;
     const form = event.currentTarget;
+    setBalanceError(null);
     const formData = new FormData(form);
     const fields: ExpenseFields = {
       amount: String(formData.get("amount") ?? ""),
@@ -108,7 +130,10 @@ export function ExpenseForm({ today, showSubmitError }: { today: string; showSub
       date: String(formData.get("date") ?? ""),
       comment: String(formData.get("comment") ?? ""),
     };
-    const validated = validateExpense(fields, today);
+    const validated = live ? validateExpenseWithOptions(fields, today, {
+      hasAccount: (id): id is string => Object.hasOwn(live.accounts, id),
+      hasCategory: (id): id is string => Object.hasOwn(live.categories, id),
+    }) : validateExpense(fields, today);
     if (validated.errors) {
       setErrors(validated.errors);
       const firstInvalid = form.elements.namedItem(Object.keys(validated.errors)[0]);
@@ -117,22 +142,43 @@ export function ExpenseForm({ today, showSubmitError }: { today: string; showSub
     }
 
     setErrors({});
-    if (submitError) {
-      persist(validated.expense);
+    if (live) {
+      const error = checkExpenseBalance(live.totalKopecks, live.balances[fields.account], validated.expense, live.previous?.expense);
+      if (error) {
+        setBalanceError(error);
+        const amount = form.elements.namedItem("amount");
+        if (amount instanceof HTMLElement) amount.focus();
+        return;
+      }
+      const after = live.totalKopecks + (live.previous?.expense.amountKopecks ?? 0) - validated.expense.amountKopecks;
+      setPreview({ expense: validated.expense, fields, before: live.totalKopecks / 100, after: after / 100 });
       return;
     }
 
     const budget = getPocketBudget(readInitialBalance());
     const spent = getRecordedExpenseTotal();
+    if (Math.round(budget.total * 100) - spent < validated.expense.amountKopecks) {
+      setBalanceError("insufficient_budget_balance");
+      return;
+    }
     setPreview({
       expense: validated.expense,
+      fields,
       before: calculateOverviewAfterExpenses(budget, spent).available,
       after: calculateOverviewAfterExpenses(budget, spent + validated.expense.amountKopecks).available,
     });
   }
 
-  function persist(draft: ExpenseDraft) {
+  function persistDemo(fields: ExpenseFields) {
     if (submitted.current) return;
+    const { expense: draft } = validateExpense(fields, today);
+    if (!draft) return;
+    const budget = getPocketBudget(readInitialBalance());
+    if (Math.round(budget.total * 100) - getRecordedExpenseTotal() < draft.amountKopecks) {
+      setPreview(null);
+      setBalanceError("insufficient_budget_balance");
+      return;
+    }
     let expense: ExpenseOperation;
     try {
       expense = saveExpense(draft);
@@ -143,9 +189,33 @@ export function ExpenseForm({ today, showSubmitError }: { today: string; showSub
     }
 
     submitted.current = true;
-    const budget = getPocketBudget(readInitialBalance());
     const { available } = calculateOverviewAfterExpenses(budget, getRecordedExpenseTotal());
     setReceipt({ expense, available });
+  }
+
+  async function persistLive(fields: ExpenseFields) {
+    if (!live || running.current || submitted.current) return;
+    running.current = true;
+    setSaving(true);
+    try {
+      requestId.current ??= window.crypto.randomUUID();
+      const result = await live.persist(requestId.current, fields);
+      if (!result) throw new Error();
+      if ("balanceError" in result) {
+        setPreview(null);
+        setSubmitError(false);
+        setBalanceError(result.balanceError);
+        return;
+      }
+      submitted.current = true;
+      setReceipt({ ...result, accountName: live.accounts[result.expense.accountId], editing: Boolean(live.previous) });
+    } catch {
+      setPreview(null);
+      setSubmitError(true);
+    } finally {
+      running.current = false;
+      setSaving(false);
+    }
   }
 
   if (receipt) return <ExpenseReceipt {...receipt} />;
@@ -164,14 +234,14 @@ export function ExpenseForm({ today, showSubmitError }: { today: string; showSub
         </Field>
         <Field id={control("account").id} label="Оплачено со счёта" error={errors.account}>
           <select {...control("account")} defaultValue={initialFields?.account ?? ""} required>
-            <option value="" disabled>Выбери счёт</option>
-            {Object.entries(expenseAccounts).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+            <option value="" disabled>Выберите счёт</option>
+            {Object.entries(live?.accounts ?? expenseAccounts).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
           </select>
         </Field>
         <Field id={control("category").id} label="Категория" error={errors.category}>
           <select {...control("category")} defaultValue={initialFields?.category ?? ""} required>
-            <option value="" disabled>Выбери категорию</option>
-            {Object.entries(expenseCategories).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+            <option value="" disabled>Выберите категорию</option>
+            {Object.entries(live?.categories ?? expenseCategories).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
           </select>
         </Field>
         <Field id={control("date").id} label="Дата" error={errors.date}>
@@ -187,18 +257,19 @@ export function ExpenseForm({ today, showSubmitError }: { today: string; showSub
         <Field id={control("comment").id} label="Комментарий" error={errors.comment}>
           <textarea {...control("comment")} rows={2} placeholder="Необязательно" maxLength={300} defaultValue={initialFields?.comment} />
         </Field>
-        {submitError && (
+        {balanceError && <p className={styles.submitError} role="alert">{expenseBalanceMessages[balanceError]}</p>}
+        {submitError && !balanceError && (
           <div className={styles.submitError} role="alert">
             <p>Не удалось сохранить расход</p>
-            <p>Введённые данные на месте. Попробуй ещё раз.</p>
+            <p>Данные сохранены в форме. Попробуйте ещё раз.</p>
           </div>
         )}
-        <Button type="submit" size="lg">{submitError ? "Повторить" : "Показать изменения"}</Button>
+        <Button type="submit" size="lg">Записать расход</Button>
       </form>
       {preview && (
         <section className={styles.receipt} aria-labelledby={`${formId}-preview`}>
           <div className={styles.confirmation} role="status">
-            <h2 id={`${formId}-preview`}>Изменения после расхода</h2>
+            <h2 id={`${formId}-preview`}>{live?.previous ? "Изменения бюджета" : "Изменения после расхода"}</h2>
             <p>{preview.expense.title}</p>
           </div>
           <dl className={styles.receiptDetails}>
@@ -215,8 +286,10 @@ export function ExpenseForm({ today, showSubmitError }: { today: string; showSub
               <dd>{formatRubles(preview.after)}</dd>
             </div>
           </dl>
-          <Button type="button" size="lg" onClick={() => persist(preview.expense)}>Записать расход</Button>
-          <Button type="button" size="lg" variant="secondary" onClick={() => setPreview(null)}>Вернуться к форме</Button>
+          <Button type="button" size="lg" disabled={saving} onClick={() => live ? persistLive(preview.fields) : persistDemo(preview.fields)}>
+            Сохранить
+          </Button>
+          <Button type="button" size="lg" variant="secondary" disabled={saving} onClick={() => setPreview(null)}>Вернуться к форме</Button>
         </section>
       )}
     </>

@@ -15,18 +15,24 @@ export type ExpenseField = "amount" | "title" | "account" | "category" | "date" 
 export type ExpenseFields = Record<ExpenseField, string>;
 export type ExpenseErrors = Partial<Record<ExpenseField, string>>;
 
-export interface ExpenseDraft {
+export interface ExpenseDraft<
+  AccountId extends string = keyof typeof expenseAccounts,
+  CategoryId extends string = keyof typeof expenseCategories,
+> {
   type: "expense";
   currency: "RUB";
   amountKopecks: number;
   title: string;
-  accountId: keyof typeof expenseAccounts;
-  categoryId: keyof typeof expenseCategories;
+  accountId: AccountId;
+  categoryId: CategoryId;
   date: string;
   comment: string;
 }
 
-export interface ExpenseOperation extends ExpenseDraft {
+export interface ExpenseOperation<
+  AccountId extends string = keyof typeof expenseAccounts,
+  CategoryId extends string = keyof typeof expenseCategories,
+> extends ExpenseDraft<AccountId, CategoryId> {
   id: string;
 }
 
@@ -64,23 +70,37 @@ function hasOption<T extends object>(options: T, value: unknown): value is keyof
 export function validateExpense(
   fields: ExpenseFields,
   today: string,
-): { expense: ExpenseDraft; errors?: never } | { errors: ExpenseErrors; expense?: never } {
+) {
+  return validateExpenseWithOptions(fields, today, {
+    hasAccount: (id) => hasOption(expenseAccounts, id),
+    hasCategory: (id) => hasOption(expenseCategories, id),
+  });
+}
+
+export function validateExpenseWithOptions<AccountId extends string, CategoryId extends string>(
+  fields: ExpenseFields,
+  today: string,
+  options: {
+    hasAccount: (id: string) => id is AccountId;
+    hasCategory: (id: string) => id is CategoryId;
+  },
+): { expense: ExpenseDraft<AccountId, CategoryId>; errors?: never } | { errors: ExpenseErrors; expense?: never } {
   const amountKopecks = parseExpenseAmount(fields.amount);
   const title = fields.title.trim();
   const comment = fields.comment.trim();
   const { account: accountId, category: categoryId } = fields;
   const date = parseExpenseDate(fields.date);
-  const validAccount = hasOption(expenseAccounts, accountId);
-  const validCategory = hasOption(expenseCategories, categoryId);
+  const validAccount = options.hasAccount(accountId);
+  const validCategory = options.hasCategory(categoryId);
   const errors: ExpenseErrors = {};
 
-  if (!amountKopecks) errors.amount = "Введи сумму больше нуля, до двух знаков после запятой.";
-  if (!title || title.length > 80) errors.title = "Укажи название длиной от 1 до 80 символов.";
-  if (!validAccount) errors.account = "Выбери счёт.";
-  if (!validCategory) errors.category = "Выбери категорию.";
-  if (!date) errors.date = "Укажи существующую дату в формате ДД.ММ.ГГГГ.";
+  if (!amountKopecks) errors.amount = "Введите корректную сумму больше нуля.";
+  if (!title || title.length > 80) errors.title = title ? "Сократите название." : "Укажите название покупки.";
+  if (!validAccount) errors.account = "Выберите счёт.";
+  if (!validCategory) errors.category = "Выберите категорию.";
+  if (!date) errors.date = "Укажите дату в формате ДД.ММ.ГГГГ.";
   else if (date > today) errors.date = "Дата расхода не может быть позже сегодняшней.";
-  if (comment.length > 300) errors.comment = "Сократи комментарий до 300 символов.";
+  if (comment.length > 300) errors.comment = "Сократите комментарий.";
 
   if (Object.keys(errors).length || !validAccount || !validCategory || !date) return { errors };
   return {

@@ -29,6 +29,11 @@
  --color-button-disabled: #e5e7eb;
  --color-on-button-disabled: #9ca3af;
  --color-danger: #a52121;
+ --color-danger-hover: color-mix(in srgb, var(--color-danger) 88%, var(--color-ink));
+ --color-danger-active: color-mix(in srgb, var(--color-danger) 74%, var(--color-ink));
+ --color-danger-soft: color-mix(in srgb, var(--color-danger) 12%, var(--color-background));
+ --color-dialog-backdrop: color-mix(in srgb, var(--color-ink) 45%, transparent);
+ --blur-dialog-backdrop: 0.125rem;
  --color-success: #276445;
  --color-success-badge: #83c249;
 

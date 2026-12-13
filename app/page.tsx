@@ -5,6 +5,8 @@ import { PocketShell } from "@/components/pocket-shell";
 import { ScreenState } from "@/components/screen-state";
 import { Button } from "@/components/ui/button";
 import { readScreenDataState } from "@/lib/screen-state";
+import { getSupabaseConfig } from "@/lib/supabase/config";
+import { requireExpenseRepository } from "@/lib/supabase/server";
 import "./my-pocket.css";
 
 export const metadata: Metadata = {
@@ -14,6 +16,17 @@ export const metadata: Metadata = {
 
 export default async function Home({ searchParams }: PageProps<"/">) {
   const { state } = await searchParams;
+  if (getSupabaseConfig() && state !== "success" && readScreenDataState(state) === "success") {
+    const repository = await requireExpenseRepository();
+    const budget = await repository.readBudget().catch(() => null);
+    return (
+      <PocketShell title="Мой карман" showProfile>
+        {budget?.has_accounts
+          ? <PocketOverview initialBalance={budget.total_kopecks} />
+          : <HomeContent state={budget ? "empty" : "error"} />}
+      </PocketShell>
+    );
+  }
 
   return (
     <PocketShell title="Мой карман">

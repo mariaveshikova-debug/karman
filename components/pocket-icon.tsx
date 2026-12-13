@@ -8,10 +8,13 @@ export type PocketIconName =
   | "chevron"
   | "clock"
   | "gift"
+  | "gear"
   | "home"
   | "piggy"
+  | "pencil"
   | "plane"
   | "plus"
+  | "trash"
   | "wallet";
 
 export function PocketIcon({ name }: { name: PocketIconName }) {

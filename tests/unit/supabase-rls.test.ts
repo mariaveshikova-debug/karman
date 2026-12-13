@@ -25,7 +25,9 @@ beforeAll(async () => {
   `);
   const migration = new URL("../../supabase/migrations/20261213000100_expenses_and_access.sql", import.meta.url);
   await db.exec(await readFile(migration, "utf8"));
-  await db.exec(await readFile(new URL("../../supabase/migrations/20261213000200_guard_expense_balances.sql", import.meta.url), "utf8"));
+  for (const name of ["20261213000200_guard_expense_balances.sql", "20261213000300_delete_unused_categories.sql"]) {
+    await db.exec(await readFile(new URL(`../../supabase/migrations/${name}`, import.meta.url), "utf8"));
+  }
   await db.exec(`
     insert into private.user_roles values ('${admin}', 'admin');
     insert into public.accounts (id, user_id, name, opening_balance_kopecks) values
@@ -139,4 +141,14 @@ test("нельзя превысить остаток отдельного счё
     await as(userA, "delete from public.operations where id = $1", [created.id]);
     await db.query("delete from public.accounts where id = $1", [second]);
   }
+});
+
+test("администратор удаляет только свободную категорию, расход сохраняется", async () => {
+  const [used] = await db.query<{ id: string }>("select id from public.categories where code = 'other'").then((result) => result.rows);
+  const [free] = await as<{ id: string }>(admin, "insert into public.categories (code,name) values ('deletion-fixture','Тест') returning id");
+  const remove = "select public.delete_unused_category($1) as result";
+  await expect(as(userA, remove, [free.id])).rejects.toMatchObject({ code: "42501" });
+  expect(await as(admin, remove, [used.id])).toEqual([{ result: "in_use" }]);
+  expect(await as(admin, remove, [free.id])).toEqual([{ result: "deleted" }]);
+  expect(await as(userB, "select id from public.operations where id = $1", [expenseB])).toEqual([{ id: expenseB }]);
 });

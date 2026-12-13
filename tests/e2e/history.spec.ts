@@ -7,12 +7,12 @@ test("записанный расход появляется в истории, 
   await page.getByLabel("Оплачено со счёта").selectOption("cash");
   await page.getByLabel("Категория").selectOption("transport");
   await page.getByLabel("Дата").fill("31.02.2026");
-  await page.getByRole("button", { name: "Показать изменения" }).click();
-  await expect(page.getByLabel("Дата")).toBeFocused();
-  await expect(page.getByText("Укажи существующую дату в формате ДД.ММ.ГГГГ.")).toBeVisible();
-  await page.getByLabel("Дата").fill("30.10.2026");
-  await page.getByRole("button", { name: "Показать изменения" }).click();
   await page.getByRole("button", { name: "Записать расход" }).click();
+  await expect(page.getByLabel("Дата")).toBeFocused();
+  await expect(page.getByText("Укажите дату в формате ДД.ММ.ГГГГ.")).toBeVisible();
+  await page.getByLabel("Дата").fill("30.10.2026");
+  await page.getByRole("button", { name: "Записать расход" }).click();
+  await page.getByRole("button", { name: "Сохранить", exact: true }).click();
   await page.getByRole("link", { name: "Посмотреть историю" }).click();
 
   await expect(page).toHaveURL(/\/history$/);
@@ -38,6 +38,8 @@ test("записанный расход появляется в истории, 
 test("состояния истории доступны по URL и не записывают операции", async ({ page }) => {
   await page.goto("/history?state=loading");
   await expect(page.getByRole("status")).toContainText("Загружаем операции…");
+  const tabs = page.getByRole("navigation", { name: "Виды операций" }).getByRole("link");
+  await expect(tabs).toHaveText(["Все", "Расходы", "Доходы", "Переводы"]);
 
   await page.goto("/history?state=empty");
   await expect(page.getByRole("heading", { name: "Пока нет операций" })).toBeVisible();
@@ -45,6 +47,7 @@ test("состояния истории доступны по URL и не зап
 
   await page.goto("/history?state=error");
   await expect(page.getByRole("heading", { name: "Не удалось загрузить операции" })).toBeVisible();
+  await expect(tabs).toHaveCount(4);
   await page.getByRole("link", { name: "Повторить" }).click();
   await expect(page).toHaveURL(/\/history$/);
   await expect(page.getByRole("heading", { name: "Пока нет операций" })).toBeVisible();
