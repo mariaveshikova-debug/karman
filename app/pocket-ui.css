@@ -179,6 +179,12 @@
   background: var(--color-muted);
 }
 
+.pocket-nav .pocket-nav-record {
+  align-self: start;
+  /* The circle starts 4px below the top edge of the bar, including its divider. */
+  translate: 0 calc(var(--spacing-ui-6) - 1px);
+}
+
 .pocket-nav-record .pocket-nav-symbol {
   width: 2.625rem;
   height: 2.625rem;
