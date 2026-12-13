@@ -25,6 +25,7 @@ beforeAll(async () => {
   `);
   const migration = new URL("../../supabase/migrations/20261213000100_expenses_and_access.sql", import.meta.url);
   await db.exec(await readFile(migration, "utf8"));
+  await db.exec(await readFile(new URL("../../supabase/migrations/20261213000200_guard_expense_balances.sql", import.meta.url), "utf8"));
   await db.exec(`
     insert into private.user_roles values ('${admin}', 'admin');
     insert into public.accounts (id, user_id, name, opening_balance_kopecks) values
@@ -120,5 +121,22 @@ test("назначение роли закрыто, справочник изм�
 test("PostgreSQL отклоняет нулевую сумму, пустое название и будущую дату", async () => {
   for (const [amount, title, date] of [[0, "Test", "2026-01-01"], [1, " ", "2026-01-01"], [1, "Test", "9999-12-31"]]) {
     await expect(as(userA, insertExpense, [accountA, amount, title, date])).rejects.toMatchObject({ code: "23514" });
+  }
+});
+
+test("нельзя превысить остаток отдельного счёта или перенести расход на счёт без средств", async () => {
+  const second = "00000000-0000-4000-8000-000000000033";
+  await db.query("insert into public.accounts values ($1,$2,'Второй',5000,now())", [second, userA]);
+  const [created] = await as<{ id: string }>(userA, insertExpense, [accountA, 10000, "Перенос", "2026-01-01"]);
+  try {
+    await expect(as(userA, insertExpense, [second, 5001, "Недостаточно", "2026-01-01"]))
+      .rejects.toMatchObject({ message: "insufficient_account_balance" });
+    await expect(as(userA, "update public.operations set account_id = $1 where id = $2", [second, created.id]))
+      .rejects.toMatchObject({ message: "insufficient_account_balance" });
+    expect(await as(userA, "select account_id from public.operations where id = $1", [created.id]))
+      .toEqual([{ account_id: accountA }]);
+  } finally {
+    await as(userA, "delete from public.operations where id = $1", [created.id]);
+    await db.query("delete from public.accounts where id = $1", [second]);
   }
 });
