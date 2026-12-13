@@ -37,6 +37,92 @@ test("главная показывает финансовый обзор, ка�
   for (const button of await nav.getByRole("button").all()) {
     await expect(button).toBeDisabled();
   }
-  await expect(page.getByText(/Пересчитываю карман/)).toHaveCount(0);
+  await expect(page.getByText("Загружаем твой бюджет…")).toHaveCount(0);
   await expect(page.getByText("Проверить серверный маршрут")).toHaveCount(0);
 });
+
+test("URL состояний не меняют данные, а повтор открывает бюджет", async ({ page }) => {
+  const available = page.getByRole("region", { name: "Можно потратить" });
+  const storageSnapshot = () => page.evaluate(() => [
+    Object.entries(localStorage).sort(),
+    Object.entries(sessionStorage).sort(),
+  ]);
+  await page.goto("/");
+  await expect(available).toContainText("20 000 ₽");
+  const initialStorage = await storageSnapshot();
+
+  await page.goto("/?state=loading");
+  await expect(page.getByRole("status")).toContainText("Загружаем твой бюджет…");
+  await expect(available).toHaveCount(0);
+  expect(await storageSnapshot()).toEqual(initialStorage);
+
+  await page.goto("/?state=empty");
+  await expect(page.getByRole("heading", { name: "Настрой свой бюджет" })).toBeVisible();
+  await expect(page.getByText("Добавь счета, накопления и планы, чтобы узнать, сколько денег можно потратить")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Настроить бюджет" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Сохранить баланс" })).toHaveCount(0);
+  await expect(page.getByRole("textbox")).toHaveCount(0);
+  await expect(available).toHaveCount(0);
+  expect(await storageSnapshot()).toEqual(initialStorage);
+
+  await page.goto("/?state=error");
+  await expect(page.getByRole("heading", { name: "Не удалось загрузить данные" })).toBeVisible();
+  await expect(available).toHaveCount(0);
+  expect(await storageSnapshot()).toEqual(initialStorage);
+  await page.getByRole("link", { name: "Повторить" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(available).toContainText("20 000 ₽");
+  expect(await storageSnapshot()).toEqual(initialStorage);
+
+  await page.goto("/?state=unknown");
+  await expect(available).toContainText("20 000 ₽");
+  await page.goto("/?state=error&state=empty");
+  await expect(available).toContainText("20 000 ₽");
+});
+
+test("ранее сохранённый баланс доступен на главной и после повтора", async ({ page }) => {
+  const available = page.getByRole("region", { name: "Можно потратить" });
+  const total = page.getByRole("region", { name: "Всего денег" });
+
+  await page.goto("/");
+  await page.evaluate(() => localStorage.setItem("karman:initial-balance", "1234567"));
+  await page.reload();
+  await expect(available).toContainText("12 345,67 ₽");
+  await expect(total).toContainText("12 345,67 ₽");
+  await expect(page.getByText("У тебя пока нет ближайших планов.")).toBeVisible();
+  await expect(page.getByText("У тебя пока нет накопительных карманов.")).toBeVisible();
+
+  await page.goto("/?state=success");
+  await expect(available).toContainText("20 000 ₽");
+  await page.goto("/?state=error");
+  await page.getByRole("link", { name: "Повторить" }).click();
+  await expect(available).toContainText("12 345,67 ₽");
+});
+
+for (const width of [375, 768, 1440]) {
+  test(`все состояния сохраняют мобильную оболочку на ширине ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const shellWidth = Math.min(576, width);
+    const main = page.getByRole("main");
+    const nav = page.getByRole("navigation", { name: "Нижняя навигация" });
+
+    for (const state of ["loading", "empty", "error", "success"]) {
+      await page.goto("/?state=" + state);
+      await expect(nav).toBeVisible();
+      await expect(main).toHaveCSS("row-gap", "16px");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      expect(await page.locator(".pocket-shell").boundingBox()).toMatchObject({
+        width: shellWidth,
+        x: (width - shellWidth) / 2,
+      });
+    }
+
+    const available = await page.getByRole("region", { name: "Можно потратить" }).boundingBox();
+    expect(available).not.toBeNull();
+    expect(await page.getByRole("region", { name: "Всего денег" }).boundingBox()).toMatchObject({
+      x: available!.x,
+      width: available!.width,
+      y: available!.y + available!.height + 16,
+    });
+  });
+}

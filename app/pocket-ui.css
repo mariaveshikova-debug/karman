@@ -1,7 +1,7 @@
 .pocket-shell {
   display: flex;
   flex-direction: column;
-  width: min(100%, var(--container-pocket));
+  width: 100%;
   min-height: 100dvh;
   margin-inline: auto;
   background: var(--color-background);
@@ -70,6 +70,63 @@
   color: var(--color-ink);
 }
 
+.pocket-state {
+  display: grid;
+  justify-items: center;
+  gap: var(--spacing-ui-20);
+  padding: var(--spacing-ui-32) var(--spacing-ui-16);
+  text-align: center;
+}
+
+.pocket-state-content {
+  display: grid;
+  justify-items: center;
+  gap: var(--spacing-ui-8);
+}
+
+.pocket-state-icon {
+  width: var(--spacing-control-lg);
+  height: var(--spacing-control-lg);
+  margin-bottom: var(--spacing-ui-4);
+}
+
+.pocket-state[data-kind="error"] .pocket-state-icon {
+  background: var(--color-surface);
+  border: 1px solid currentColor;
+  color: var(--color-danger);
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-bold);
+}
+
+.pocket-state h2 {
+  font-size: var(--text-pocket-heading);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--leading-heading);
+}
+
+.pocket-state p {
+  max-width: 38ch;
+  color: var(--color-secondary);
+  font-size: var(--text-caption);
+  line-height: var(--leading-description);
+}
+
+.pocket-state-spinner {
+  width: var(--spacing-ui-20);
+  aspect-ratio: 1;
+  border: var(--spacing-ui-2) solid var(--color-primary-line);
+  border-top-color: currentColor;
+  border-radius: var(--radius-round);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pocket-state-spinner { animation: pocket-state-spin 900ms linear infinite; }
+}
+
+@keyframes pocket-state-spin {
+  to { transform: rotate(1turn); }
+}
+
 .pocket-nav {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -124,6 +181,7 @@
 
 @media (min-width: 37rem) {
   .pocket-shell {
+    width: min(100%, var(--container-pocket));
     min-height: 0;
     margin-block: var(--spacing-ui-24);
     border: 1px solid var(--color-line);

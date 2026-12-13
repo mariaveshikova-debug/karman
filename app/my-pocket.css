@@ -1,3 +1,9 @@
+.pocket-overview-empty {
+  padding: var(--spacing-ui-12);
+  color: var(--color-secondary);
+  font-size: var(--text-caption);
+}
+
 .pocket-panel.pocket-available {
   padding: var(--spacing-ui-14) var(--spacing-ui-16);
   border-color: var(--color-primary-line);
@@ -19,6 +25,7 @@
   line-height: var(--leading-amount);
   font-variant-numeric: tabular-nums;
   letter-spacing: var(--tracking-amount);
+  overflow-wrap: anywhere;
 }
 
 .pocket-description {
@@ -45,8 +52,8 @@
 
 .pocket-breakdown dd {
   font-weight: var(--font-weight-semibold);
-  white-space: nowrap;
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 
 .pocket-detail {
@@ -57,7 +64,7 @@
 
 .pocket-callout {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: var(--spacing-ui-10);
   padding: var(--spacing-ui-12);
@@ -151,7 +158,7 @@
 
 .pocket-plan {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--spacing-ui-8);
   padding-block: var(--spacing-ui-10);
@@ -159,7 +166,6 @@
 
 .pocket-plan + .pocket-plan { border-top: 1px solid var(--color-line); }
 .pocket-plan .pocket-description { margin-top: var(--spacing-ui-2); font-size: var(--text-pocket-small); }
-.pocket-plan > .pocket-icon { color: var(--color-secondary); }
 
 .pocket-plan-budget {
   color: var(--color-primary-ink);
@@ -173,7 +179,6 @@
 }
 
 @media (max-width: 25rem) {
-  .pocket-plan { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .pocket-plan { grid-template-columns: auto minmax(0, 1fr); }
   .pocket-plan-budget { grid-column: 2; grid-row: 2; }
-  .pocket-plan > .pocket-icon { grid-column: 3; grid-row: 1 / span 2; }
 }

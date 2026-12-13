@@ -36,11 +36,13 @@
  --spacing-ui-16: 1rem;
  --spacing-ui-20: 1.25rem;
  --spacing-ui-24: 1.5rem;
+ --spacing-ui-32: 2rem;
  --spacing-field-inset: 0.7rem;
  --spacing-control-sm: 2.25rem;
  --spacing-control-md: 2.75rem;
  --spacing-control-lg: 3rem;
  --container-pocket: 36rem;
+ --container-pocket-form: 20rem;
 
  --radius-control: 0.75rem;
  --radius-card: 1rem;
