@@ -1,0 +1,64 @@
+import { expect, test } from "@playwright/test";
+
+test("расход записывается один раз и уменьшает общий и доступный остатки", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("navigation").getByRole("link", { name: "Записать" }).click();
+  await expect(page).toHaveURL(/\/expenses\/new$/);
+  await expect(page.getByRole("navigation").getByRole("link", { name: "Записать" })).toHaveAttribute("aria-current", "page");
+
+  const amount = page.getByLabel("Сумма");
+  await page.getByRole("button", { name: "Записать расход" }).click();
+  await expect(amount).toBeFocused();
+  await expect(amount).toHaveAttribute("aria-invalid", "true");
+  await amount.fill("125,50");
+  await page.getByLabel("Название покупки").fill("Кофе");
+  await page.getByLabel("Оплачено со счёта").selectOption("card");
+  await page.getByLabel("Категория").selectOption("groceries");
+  await page.getByLabel("Комментарий").fill("По дороге домой");
+  await page.getByRole("button", { name: "Записать расход" }).click();
+
+  const receipt = page.getByRole("region", { name: "Расход сохранён" });
+  await expect(receipt).toContainText("Кофе");
+  await expect(receipt).toContainText("125,5 ₽");
+  await expect(receipt).toContainText("19 874,5 ₽");
+  await page.getByRole("link", { name: "На главную" }).click();
+  const available = page.getByRole("region", { name: "Можно потратить" });
+  await expect(available).toContainText("19 874,5 ₽");
+  await expect(page.getByRole("region", { name: "Всего денег" })).toContainText("99 874,5 ₽");
+  await page.reload();
+  await expect(available).toContainText("19 874,5 ₽");
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith("karman:expense:")).length)).toBe(1);
+});
+
+test("отказ сохранения оставляет поля заполненными и допускает повтор", async ({ page }) => {
+  await page.addInitScript(() => {
+    const setItem = Storage.prototype.setItem;
+    let failExpense = true;
+    Storage.prototype.setItem = function (key, value) {
+      if (failExpense && key.startsWith("karman:expense:")) {
+        failExpense = false;
+        throw new DOMException("Test failure", "QuotaExceededError");
+      }
+      setItem.call(this, key, value);
+    };
+  });
+  await page.goto("/expenses/new?submit=error");
+  await expect(page.getByText("Не удалось сохранить расход")).toBeVisible();
+  const title = page.getByLabel("Название покупки");
+  await title.fill("Продукты на ужин");
+  await page.getByRole("button", { name: "Повторить" }).click();
+  await expect(title).toHaveValue("Продукты на ужин");
+  await expect(page.getByLabel("Сумма")).toHaveValue("600");
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith("karman:expense:")))).toEqual([]);
+  await page.getByRole("button", { name: "Повторить" }).click();
+  await expect(page.getByRole("region", { name: "Расход сохранён" })).toContainText("Продукты на ужин");
+});
+
+test("прямое открытие адресов результата не записывает расход", async ({ page }) => {
+  await page.goto("/expenses/new?submit=error");
+  await expect(page.getByText("Не удалось сохранить расход")).toBeVisible();
+  expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);
+  await page.goto("/expenses/new?submit=success");
+  await expect(page.getByRole("heading", { name: "Расход сохранён" })).toBeVisible();
+  expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);
+});

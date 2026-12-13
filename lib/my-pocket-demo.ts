@@ -21,3 +21,14 @@ export const pocketDemo = {
     },
   ],
 } as const;
+
+export function getPocketBudget(initialBalance: number | null) {
+  if (initialBalance === null) return pocketDemo;
+  return {
+    total: initialBalance / 100,
+    reserved: 0,
+    otherPocketSavings: 0,
+    visiblePockets: [],
+    visiblePlans: [],
+  };
+}

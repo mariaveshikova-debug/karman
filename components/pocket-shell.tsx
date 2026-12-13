@@ -5,9 +5,10 @@ import { PocketNavigation } from "@/components/pocket-navigation";
 interface PocketShellProps {
   title: string;
   children: ReactNode;
+  currentSection?: "home" | "expense";
 }
 
-export function PocketShell({ title, children }: PocketShellProps) {
+export function PocketShell({ title, children, currentSection = "home" }: PocketShellProps) {
   return (
     <div className="pocket-shell">
       <main className="pocket-main">
@@ -20,7 +21,7 @@ export function PocketShell({ title, children }: PocketShellProps) {
         </header>
         {children}
       </main>
-      <PocketNavigation />
+      <PocketNavigation currentSection={currentSection} />
     </div>
   );
 }

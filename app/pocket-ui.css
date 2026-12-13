@@ -179,6 +179,11 @@
   color: var(--color-on-disabled);
 }
 
+.pocket-nav-record[aria-current="page"] .pocket-nav-symbol {
+  background: var(--color-accent);
+  color: var(--color-button-ink);
+}
+
 @media (min-width: 37rem) {
   .pocket-shell {
     width: min(100%, var(--container-pocket));

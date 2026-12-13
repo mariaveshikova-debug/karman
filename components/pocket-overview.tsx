@@ -5,24 +5,31 @@ import { PocketIcon } from "@/components/pocket-icon";
 import { SavingsPocketCard } from "@/components/savings-pocket-card";
 import { Button } from "@/components/ui/button";
 import { readInitialBalance, subscribeToInitialBalance } from "@/lib/initial-balance";
-import { pocketDemo } from "@/lib/my-pocket-demo";
-import { calculatePocketOverview, formatRubles } from "@/lib/my-pocket";
+import { getPocketBudget } from "@/lib/my-pocket-demo";
+import { calculateOverviewAfterExpenses, formatRubles } from "@/lib/my-pocket";
+import { getRecordedExpenseTotal, subscribeToExpenses } from "@/lib/operations";
 
 function getServerInitialBalance() {
   return null;
 }
 
-export function SavedPocketOverview() {
-  const initialBalance = useSyncExternalStore(subscribeToInitialBalance, readInitialBalance, getServerInitialBalance);
-  return <PocketOverview initialBalance={initialBalance} />;
+function getServerExpenseTotal() {
+  return 0;
 }
 
-export function PocketOverview({ initialBalance = null }: { initialBalance?: number | null }) {
+export function SavedPocketOverview() {
+  const initialBalance = useSyncExternalStore(subscribeToInitialBalance, readInitialBalance, getServerInitialBalance);
+  const expensesKopecks = useSyncExternalStore(subscribeToExpenses, getRecordedExpenseTotal, getServerExpenseTotal);
+  return <PocketOverview initialBalance={initialBalance} expensesKopecks={expensesKopecks} />;
+}
+
+export function PocketOverview({
+  initialBalance = null,
+  expensesKopecks = 0,
+}: { initialBalance?: number | null; expensesKopecks?: number }) {
   const personal = initialBalance !== null;
-  const budget = personal
-    ? { total: initialBalance / 100, reserved: 0, visiblePockets: [], otherPocketSavings: 0, visiblePlans: [] }
-    : pocketDemo;
-  const { total, saved, reserved, available } = calculatePocketOverview(budget);
+  const budget = getPocketBudget(initialBalance);
+  const { total, saved, reserved, available } = calculateOverviewAfterExpenses(budget, expensesKopecks);
   const breakdown = [
     { label: "В накопительных карманах", amount: saved },
     { label: "Запланированные расходы", amount: reserved },

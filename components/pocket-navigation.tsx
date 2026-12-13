@@ -2,32 +2,36 @@ import Link from "next/link";
 import { PocketIcon, type PocketIconName } from "@/components/pocket-icon";
 import { Button } from "@/components/ui/button";
 
-const futureSections: { label: string; icon: PocketIconName }[] = [
+const sections: { label: string; icon: PocketIconName; href?: string; section?: "home" | "expense" }[] = [
+  { label: "Мой карман", icon: "home", href: "/", section: "home" },
   { label: "Планы", icon: "calendar" },
-  { label: "Записать", icon: "plus" },
+  { label: "Записать", icon: "plus", href: "/expenses/new", section: "expense" },
   { label: "История", icon: "clock" },
   { label: "Счета", icon: "wallet" },
 ];
 
-export function PocketNavigation() {
+export function PocketNavigation({ currentSection }: { currentSection: "home" | "expense" }) {
   return (
     <nav className="pocket-nav" aria-label="Нижняя навигация">
-      <Link href="/" className="pocket-nav-item" aria-current="page">
-        <span className="pocket-nav-symbol"><PocketIcon name="home" /></span>
-        Мой карман
-      </Link>
-      {futureSections.map(({ label, icon }) => (
-        <Button
-          key={icon}
-          type="button"
-          variant="preview"
-          className={icon === "plus" ? "pocket-nav-item pocket-nav-record" : "pocket-nav-item"}
-          disabled
-        >
-          <span className="pocket-nav-symbol"><PocketIcon name={icon} /></span>
-          {label}
-        </Button>
-      ))}
+      {sections.map(({ label, icon, href, section }) => {
+        const contents = (
+          <>
+            <span className="pocket-nav-symbol"><PocketIcon name={icon} /></span>
+            {label}
+          </>
+        );
+        const className = icon === "plus" ? "pocket-nav-item pocket-nav-record" : "pocket-nav-item";
+
+        return href ? (
+          <Link key={icon} href={href} className={className} aria-current={section === currentSection ? "page" : undefined}>
+            {contents}
+          </Link>
+        ) : (
+          <Button key={icon} type="button" variant="preview" className={className} disabled>
+            {contents}
+          </Button>
+        );
+      })}
     </nav>
   );
 }
