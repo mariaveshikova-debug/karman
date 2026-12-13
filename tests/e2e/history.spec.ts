@@ -57,19 +57,26 @@ test("состояния истории доступны по URL и не зап
 test("реальный сбой чтения можно повторить без смены URL", async ({ page }) => {
   await page.addInitScript(() => {
     const storage = window.localStorage;
-    let firstRead = true;
-    Object.defineProperty(window, "localStorage", {
-      get() {
-        if (firstRead) {
-          firstRead = false;
-          throw new DOMException("Test failure", "SecurityError");
-        }
-        return storage;
+    const unavailableStorage = new Proxy(storage, {
+      ownKeys() {
+        throw new DOMException("Test failure", "SecurityError");
+      },
+      get(target, property) {
+        const value = Reflect.get(target, property, target);
+        return typeof value === "function" ? value.bind(target) : value;
       },
     });
+    Object.defineProperty(window, "localStorage", {
+      configurable: true,
+      get: () => unavailableStorage,
+    });
+    window.addEventListener("test:restore-local-storage", () => {
+      Object.defineProperty(window, "localStorage", { configurable: true, get: () => storage });
+    }, { once: true });
   });
   await page.goto("/history");
   await expect(page.getByRole("heading", { name: "Не удалось загрузить операции" })).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event("test:restore-local-storage")));
   await page.getByRole("button", { name: "Повторить" }).click();
   await expect(page.getByRole("heading", { name: "Пока нет операций" })).toBeVisible();
   await expect(page).toHaveURL(/\/history$/);
