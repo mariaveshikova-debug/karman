@@ -4,6 +4,14 @@ import { PocketShell } from "@/components/pocket-shell";
 import { getPocketBudget } from "@/lib/my-pocket-demo";
 import { calculateOverviewAfterExpenses } from "@/lib/my-pocket";
 import { expenseExample } from "@/lib/operations-demo";
+import { formatExpenseDate, type ExpenseOperation } from "@/lib/operations";
+import { getSupabaseConfig } from "@/lib/supabase/config";
+import type { ExpenseCatalog } from "@/lib/supabase/expense-repository";
+import { requireExpenseRepository } from "@/lib/supabase/server";
+import { ScreenState } from "@/components/screen-state";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { persistExpense } from "../actions";
 
 export const metadata: Metadata = {
   title: "Записать расход — Карман",
@@ -11,8 +19,34 @@ export const metadata: Metadata = {
 };
 
 export default async function NewExpensePage({ searchParams }: PageProps<"/expenses/new">) {
-  const { submit } = await searchParams;
+  const { submit, edit } = await searchParams;
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Moscow" });
+
+  if (getSupabaseConfig() && submit !== "success" && submit !== "error") {
+    const repository = await requireExpenseRepository();
+    const editId = typeof edit === "string" ? edit : null;
+    const data = await Promise.all([
+      repository.readCatalog().then(async (catalog) => ({ catalog, balances: await repository.readAccountBalances(catalog.accounts) })),
+      editId ? repository.read(editId) : null,
+    ]).catch(() => null);
+    return (
+      <PocketShell title={editId ? "Редактировать расход" : "Записать расход"} currentSection="expense">
+        {!data ? (
+          <ScreenState kind="error" title="Не удалось загрузить данные">
+            <Button asChild><Link href={editId ? `/expenses/new?edit=${encodeURIComponent(editId)}` : "/expenses/new"}>Повторить</Link></Button>
+          </ScreenState>
+        ) : editId && !data[1] ? (
+          <ScreenState kind="empty" title="Расход недоступен">
+            <Button asChild><Link href="/history">К истории</Link></Button>
+          </ScreenState>
+        ) : data[0].catalog.accounts.length === 0 ? (
+          <ScreenState kind="empty" title="Пока нет счетов">
+            <Button asChild><Link href="/">На главную</Link></Button>
+          </ScreenState>
+        ) : <LiveExpenseForm data={data} editId={editId} today={today} />}
+      </PocketShell>
+    );
+  }
 
   return (
     <PocketShell title="Записать расход" currentSection="expense">
@@ -26,5 +60,40 @@ export default async function NewExpensePage({ searchParams }: PageProps<"/expen
         <ExpenseForm key={submit === "error" ? "error" : "form"} today={today} showSubmitError={submit === "error"} />
       )}
     </PocketShell>
+  );
+}
+
+function LiveExpenseForm({
+  data: [{ catalog, balances }, expense], editId, today,
+}: {
+  data: [
+    { catalog: ExpenseCatalog; balances: Record<string, number> },
+    ExpenseOperation<string, string> | null,
+  ];
+  editId: string | null;
+  today: string;
+}) {
+  const previous = expense ? {
+    expense,
+    fields: {
+      amount: String(expense.amountKopecks / 100).replace(".", ","),
+      title: expense.title,
+      account: expense.accountId,
+      category: expense.categoryId,
+      date: formatExpenseDate(expense.date),
+      comment: expense.comment,
+    },
+  } : undefined;
+  return (
+    <ExpenseForm key={editId ?? "live"} today={today} showSubmitError={false} live={{
+      accounts: Object.fromEntries(catalog.accounts.map((account) => [account.id, account.name])),
+      categories: Object.fromEntries(catalog.categories
+        .filter((category) => category.is_active || category.id === expense?.categoryId)
+        .map((category) => [category.id, category.name])),
+      balances,
+      totalKopecks: Object.values(balances).reduce((sum, balance) => sum + balance, 0),
+      previous,
+      persist: persistExpense.bind(null, editId),
+    }} />
   );
 }

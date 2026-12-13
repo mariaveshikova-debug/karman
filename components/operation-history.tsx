@@ -10,7 +10,7 @@ import { historyExamples } from "@/lib/operations-demo";
 import { readExpenseOperations, subscribeToExpenses, type ExpenseOperation } from "@/lib/operations";
 import type { ScreenDataState } from "@/lib/screen-state";
 
-type HistoryData = readonly ExpenseOperation[] | "loading" | "error";
+type HistoryData = readonly ExpenseOperation<string, string>[] | "loading" | "error";
 
 const previews = {
   loading: "loading",
@@ -28,8 +28,20 @@ const filters = [
 
 export function OperationHistory({
   preview,
-  filterParam,
-}: { preview?: ScreenDataState; filterParam?: string | string[] }) {
+  filterParam, live, deleteExpense,
+}: {
+  preview?: ScreenDataState;
+  filterParam?: string | string[];
+  deleteExpense?: (id: string) => Promise<void>;
+  live?: {
+    data: HistoryData;
+    accounts: Record<string, string>;
+    categories: Record<string, string>;
+    categoryCodes: Record<string, string>;
+    page: number;
+    hasMore: boolean;
+  };
+}) {
   const [data, setData] = useState<HistoryData>("loading");
   const filter = filters.find(({ value }) => value === filterParam)?.value ?? "all";
 
@@ -42,29 +54,13 @@ export function OperationHistory({
   }, []);
 
   useEffect(() => {
-    if (preview) return;
+    if (preview || live) return;
     const unsubscribe = subscribeToExpenses(refresh);
     refresh();
     return unsubscribe;
-  }, [preview, refresh]);
+  }, [preview, refresh, live]);
 
-  const current = preview === undefined ? data : previews[preview];
-
-  if (current === "loading") {
-    return <ScreenState kind="loading" title="Загружаем операции…" />;
-  }
-
-  if (current === "error") {
-    return (
-      <ScreenState kind="error" title="Не удалось загрузить операции">
-        {preview === "error" ? (
-          <Button asChild><Link href="/history">Повторить</Link></Button>
-        ) : (
-          <Button type="button" onClick={refresh}>Повторить</Button>
-        )}
-      </ScreenState>
-    );
-  }
+  const current = live ? live.data : preview === undefined ? data : previews[preview];
 
   const hasExpenses = filter === "all" || filter === "expense";
   const allHref = { pathname: "/history", query: preview ? { state: preview } : {} };
@@ -85,16 +81,32 @@ export function OperationHistory({
           </Link>
         ))}
       </nav>
-      {hasExpenses && current.length > 0 ? (
-        <OperationList operations={current} />
+      {current === "loading" ? (
+        <ScreenState kind="loading" title="Загружаем операции…" />
+      ) : current === "error" ? (
+        <ScreenState kind="error" title="Не удалось загрузить операции">
+          {preview === "error" || live ? (
+            <Button asChild><Link href={live
+              ? { pathname: "/history", query: { page: live.page, type: filter } }
+              : "/history"}>Повторить</Link></Button>
+          ) : <Button type="button" onClick={refresh}>Повторить</Button>}
+        </ScreenState>
+      ) : hasExpenses && current.length > 0 ? (
+        <OperationList operations={current} accounts={live?.accounts} categories={live?.categories} categoryCodes={live?.categoryCodes} onDelete={deleteExpense} />
       ) : hasExpenses ? (
-        <ScreenState kind="empty" title="Пока нет операций" description="Запиши первый расход, и он появится в истории.">
+        <ScreenState kind="empty" title="Пока нет операций" description="Запишите первый расход, и он появится в истории.">
           <Button asChild><Link href="/expenses/new">Записать расход</Link></Button>
         </ScreenState>
       ) : (
         <ScreenState kind="empty" title={filter === "income" ? "Пока нет доходов" : "Пока нет переводов"}>
           <Button asChild><Link href={allHref}>Показать все операции</Link></Button>
         </ScreenState>
+      )}
+      {live && hasExpenses && Array.isArray(current) && (live.page > 1 || live.hasMore) && (
+        <div>
+          {live.page > 1 && <Button asChild variant="secondary"><Link href={{ pathname: "/history", query: { page: live.page - 1, type: filter } }}>Назад</Link></Button>}
+          {live.hasMore && <Button asChild variant="secondary"><Link href={{ pathname: "/history", query: { page: live.page + 1, type: filter } }}>Ещё операции</Link></Button>}
+        </div>
       )}
     </>
   );

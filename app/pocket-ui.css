@@ -22,6 +22,67 @@
 
 .pocket-header { padding: 0 var(--spacing-ui-4) var(--spacing-ui-2); }
 
+.pocket-icon-action {
+  display: inline-grid;
+  min-width: var(--spacing-control-md);
+  min-height: var(--spacing-control-md);
+  place-items: center;
+  border-radius: var(--radius-control);
+  background: var(--color-background);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.pocket-icon-action:hover { background: var(--color-ui-secondary); }
+.pocket-icon-action--danger:hover {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+.pocket-icon-action:focus-visible { outline: var(--spacing-ui-2) solid var(--color-primary); }
+.pocket-profile-action { margin-inline-start: auto; }
+.pocket-profile-details, .pocket-delete-panel, .pocket-delete-actions {
+  display: grid;
+  gap: var(--spacing-ui-16);
+}
+.pocket-profile-details { padding: var(--spacing-ui-16); overflow-wrap: anywhere; }
+.pocket-profile-details dt { font-weight: var(--font-weight-semibold); }
+.pocket-profile-role { display: flex; flex-wrap: wrap; gap: var(--spacing-ui-4); }
+.pocket-delete-trigger:hover {
+  background-color: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+.pocket-delete-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  inline-size: min(calc(100% - var(--spacing-ui-32)), var(--container-pocket-form));
+  max-block-size: calc(100dvh - var(--spacing-ui-32));
+  overflow: auto;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--color-background);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-card);
+}
+.pocket-delete-dialog::backdrop {
+  background: var(--color-dialog-backdrop);
+  backdrop-filter: blur(var(--blur-dialog-backdrop));
+}
+.pocket-delete-panel {
+  padding: var(--spacing-ui-24);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.pocket-delete-panel > .pocket-icon-tile { justify-self: center; }
+.pocket-delete-panel h2 { font-size: var(--text-title); font-weight: var(--font-weight-semibold); }
+.pocket-checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--spacing-ui-8);
+  min-height: var(--spacing-control-md);
+}
+
 .pocket-header h1 {
   font-size: var(--text-pocket-page);
   font-weight: var(--font-weight-bold);
