@@ -1,22 +1,38 @@
 import assert from "node:assert/strict";
 
+const requestTimeoutMs = 10_000;
+const networkIssues = new Map([
+  ["ENOTFOUND", "не удалось определить адрес сервера (DNS)"],
+  ["EAI_AGAIN", "временный сбой DNS"],
+  ["ECONNREFUSED", "сервер отклонил соединение"],
+  ["ECONNRESET", "соединение с сервером прервано"],
+  ["UND_ERR_SOCKET", "соединение с сервером прервано"],
+]);
+
+function expectStatus(response, expected) {
+  assert.ok(response.status === expected, `ожидался HTTP ${expected}, получен HTTP ${response.status}`);
+}
+
 async function check(origin, path, verify) {
   const start = performance.now();
+  const signal = AbortSignal.timeout(requestTimeoutMs);
   let response;
   try {
     response = await fetch(new URL(path, origin), {
       redirect: "manual",
-      signal: AbortSignal.timeout(10_000),
+      signal,
     });
     await verify(response);
     console.log(`OK ${path} · HTTP ${response.status} · ${Math.round(performance.now() - start)} ms`);
   } catch (error) {
     const reason = error instanceof assert.AssertionError ? error.message :
-      error?.name === "TimeoutError" ? "тайм-аут 10 секунд" :
-      response ? "некорректный ответ" : "сетевой запрос не выполнен";
-    assert.fail(`${path}: ${reason}`);
+      signal.aborted ? `тайм-аут запроса (${requestTimeoutMs / 1000} с)` :
+      networkIssues.get(error?.cause?.code) ??
+        (response ? "не удалось прочитать ответ сервера" : "сетевой запрос не выполнен");
+    const status = response ? ` · HTTP ${response.status}` : "";
+    assert.fail(`${path}${status} · ${reason}`);
   } finally {
-    if (response && !response.bodyUsed) await response.body?.cancel();
+    if (response && !response.bodyUsed) await response.body?.cancel().catch(() => {});
   }
 }
 
@@ -32,26 +48,34 @@ try {
     "Укажите только адрес приложения без параметров и учётных данных.");
 
   await check(target, "/api/health", async (response) => {
-    assert.equal(response.status, 200, "Health endpoint должен вернуть HTTP 200.");
-    assert.match(response.headers.get("content-type") ?? "", /^application\/json\b/i, "Ожидается JSON.");
-    const body = await response.json();
-    assert.ok(body?.ok === true && body.layer === "server", "Неожиданный ответ health endpoint.");
+    expectStatus(response, 200);
+    assert.ok(/^application\/json\b/i.test(response.headers.get("content-type") ?? ""),
+      "ожидался Content-Type application/json");
+    let body;
+    try {
+      body = await response.json();
+    } catch (error) {
+      if (error instanceof SyntaxError) assert.fail("тело ответа содержит некорректный JSON");
+      throw error;
+    }
+    assert.ok(body?.ok === true && body.layer === "server", "в JSON ожидаются ok=true и layer=server");
   });
   await check(target, "/login", (response) => {
-    assert.equal(response.status, 200, "Страница входа должна вернуть HTTP 200.");
-    assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i, "Ожидается HTML.");
+    expectStatus(response, 200);
+    assert.ok(/^text\/html\b/i.test(response.headers.get("content-type") ?? ""),
+      "ожидался Content-Type text/html");
   });
   await check(target, "/history", (response) => {
-    assert.equal(response.status, 307, "История должна перенаправить гостя.");
+    expectStatus(response, 307);
     const location = response.headers.get("location");
-    assert.ok(location, "Ответ должен содержать Location.");
-    const redirect = new URL(location, target);
+    assert.ok(location, "перенаправление гостя не содержит заголовок Location");
+    const redirect = URL.parse(location, target);
+    assert.ok(redirect, "некорректный адрес перенаправления гостя в Location");
     assert.ok(redirect.origin === target.origin && redirect.pathname === "/login",
-      "Гостя нужно перенаправить на /login этого же приложения.");
+      "ожидалось перенаправление гостя на /login этого же приложения");
   });
 } catch (error) {
-  const message = error instanceof assert.AssertionError ? error.message :
-    error instanceof Error ? error.name : "неизвестная ошибка";
+  const message = error instanceof assert.AssertionError ? error.message : "не удалось запустить проверку";
   console.error(`Проверка деплоя не пройдена. ${message}`);
   process.exitCode = 1;
 }
