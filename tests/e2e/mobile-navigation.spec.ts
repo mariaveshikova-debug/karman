@@ -37,6 +37,33 @@ test.describe("нижняя навигация на смартфоне", () => {
     });
   }
 
+  test("обычные иконки выровнены при переносе подписей и смене активного раздела", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 640 });
+    for (const [url, active] of [["/", "Мой карман"], ["/history", "История"], ["/expenses/new", "Записать"]]) {
+      await page.goto(url);
+      await page.addStyleTag({ content: ".pocket-nav a[href='/'] { inline-size: 3rem; }" });
+
+      const nav = page.getByRole("navigation", { name: "Нижняя навигация" });
+      const items = nav.locator(".pocket-nav-item:not(.pocket-nav-record)");
+      const heights = await items.evaluateAll((elements) => elements.map((item) => item.getBoundingClientRect().height));
+      expect(heights[0]).toBeGreaterThan(heights[2]);
+      await expect(nav.getByRole("link", { name: active })).toHaveAttribute("aria-current", "page");
+
+      const iconCenters = await items.locator(".pocket-nav-symbol").evaluateAll((icons) =>
+        icons.map((icon) => {
+          const box = icon.getBoundingClientRect();
+          return box.top + box.height / 2;
+        }));
+      expect(iconCenters).toHaveLength(4);
+      expect(Math.max(...iconCenters) - Math.min(...iconCenters)).toBeLessThan(1);
+
+      const plus = nav.locator(".pocket-nav-record .pocket-nav-symbol");
+      const plusOffset = await plus.evaluate((icon) =>
+        icon.getBoundingClientRect().top - icon.closest("nav")!.getBoundingClientRect().top);
+      expect(plusOffset).toBeCloseTo(4, 1);
+    }
+  });
+
   test("на системных отступах остаются фон панели и свободное место вокруг кнопок", async ({ page, context }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     const cdp = await context.newCDPSession(page);

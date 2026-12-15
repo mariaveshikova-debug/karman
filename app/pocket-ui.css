@@ -200,7 +200,7 @@
 .pocket-nav {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  align-items: end;
+  align-items: start;
   margin-top: auto;
   border-top: 1px solid var(--color-ui-secondary);
   background: var(--color-background);
