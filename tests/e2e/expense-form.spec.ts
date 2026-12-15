@@ -66,6 +66,27 @@ test("отказ сохранения оставляет поля заполне
   await expect(page.getByRole("region", { name: "Расход сохранён" })).toContainText("Продукты на ужин");
 });
 
+test("предпросмотр без подтверждения не меняет бюджет и историю после перезагрузки", async ({ page }) => {
+  await page.goto("/");
+  const available = page.getByRole("region", { name: "Можно потратить" });
+  await expect(available).toContainText("20 000 ₽");
+
+  await page.getByRole("link", { name: "Записать" }).click();
+  await page.getByLabel("Сумма").fill("125,50");
+  await page.getByLabel("Название покупки").fill("Поездка на метро");
+  await page.getByLabel("Оплачено со счёта").selectOption("card");
+  await page.getByLabel("Категория").selectOption("transport");
+  await page.getByRole("button", { name: "Записать расход" }).click();
+  await expect(page.getByRole("region", { name: "Изменения после расхода" })).toContainText("19 874,5 ₽");
+
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Записать расход" })).toBeVisible();
+  await page.getByRole("link", { name: "История" }).click();
+  await expect(page.getByRole("heading", { name: "Пока нет операций" })).toBeVisible();
+  await page.getByRole("link", { name: "Мой карман" }).click();
+  await expect(available).toContainText("20 000 ₽");
+});
+
 test("недостаток общего остатка оставляет исходные данные и не открывает предпросмотр", async ({ page }) => {
   await page.goto("/expenses/new?submit=error");
   await page.getByLabel("Сумма").fill("100000,01");
