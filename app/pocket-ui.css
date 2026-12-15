@@ -272,3 +272,39 @@
   .pocket-main { padding: var(--spacing-ui-24) var(--spacing-ui-24) var(--spacing-ui-16); }
   .pocket-nav { border-radius: 0 0 var(--radius-shell) var(--radius-shell); }
 }
+
+@media (width < 37rem), (hover: none) and (pointer: coarse) and (height < 37rem) {
+  .pocket-shell {
+    padding-block-start: env(safe-area-inset-top, 0px);
+  }
+
+  .pocket-main {
+    padding-left: max(var(--spacing-ui-16), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--spacing-ui-16), env(safe-area-inset-right, 0px));
+  }
+
+  .pocket-shell:not(:has(> .pocket-nav)) > .pocket-main {
+    padding-block-end: max(var(--spacing-ui-16), env(safe-area-inset-bottom, 0px));
+  }
+
+  .pocket-shell:has(> .pocket-nav) {
+    block-size: 100dvh;
+    margin-block: 0;
+    border-block-width: 0;
+    border-radius: 0;
+  }
+
+  .pocket-shell:has(> .pocket-nav) > .pocket-main {
+    flex: 1;
+    min-block-size: 0;
+    align-content: start;
+    overflow-y: auto;
+  }
+
+  .pocket-nav {
+    flex: none;
+    border-radius: 0;
+    padding-left: max(var(--spacing-ui-4), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--spacing-ui-4), env(safe-area-inset-right, 0px));
+  }
+}
