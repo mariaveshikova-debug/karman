@@ -34,6 +34,44 @@ node scripts/check-deployment.mjs
 
 ## Мониторинг
 
-- После публикации workflow в `main` вручную запустить **production health**, проверить успешный запуск и сохранить ссылку на его журнал. По умолчанию проверяется `https://karman-beta.vercel.app`. Если постоянный адрес изменится, задать новый HTTPS-адрес в переменной репозитория `KARMAN_PRODUCTION_URL` через **Settings → Secrets and variables → Actions → Variables**. Расписание запускает проверку каждый час в 17 минут по UTC.
-- Каждый запрос ограничен 10 секундами. Журнал успешной проверки содержит маршрут, HTTP-статус и время ответа. Тайм-аут, неверный ответ или неожиданный редирект проваливают workflow. При отказе открыть Runtime Logs для нужного Deployment ID и проверить Supabase Dashboard для ошибок Auth, PostgREST и PostgreSQL. [Vercel Logs](https://vercel.com/docs/logs/runtime)
+- После публикации workflow в `main` вручную запустить **production health**, проверить успешный запуск и сохранить ссылку на его журнал. По умолчанию проверяется `https://karman-beta.vercel.app`. Если постоянный адрес изменится, задать новый HTTPS-адрес в переменной репозитория `KARMAN_PRODUCTION_URL` через **Settings → Secrets and variables → Actions → Variables**. Расписание `17 */6 * * *` запускает проверку в 00:17, 06:17, 12:17 и 18:17 UTC.
+- Каждый запрос ограничен 10 секундами. Успешная проверка выводит маршрут, HTTP-статус и время ответа. При отказе журнал указывает маршрут и причину, а для неожиданного статуса — ожидаемое и полученное значения. Из журналов исключены тела ответов, значения `Location`, полный URL и исходные сетевые исключения. Для расследования ошибки приложения открыть Runtime Logs по Deployment ID. Ошибки Auth, PostgREST и PostgreSQL проверяются в Supabase Dashboard. [Vercel Logs](https://vercel.com/docs/logs/runtime)
 - В отчёт выпуска включить URL Preview и Production, SHA и Deployment ID, ссылки на зелёные прогоны, время и HTTP-результаты до отката, после него и после возврата, ссылку на мониторинг. Облачные результаты фиксируются после фактической проверки.
+
+## Репетиция КТ-4 с открытым PR №2
+
+Рабочий [PR №2](https://github.com/mariaveshikova-debug/karman/pull/2) остаётся открытым для ревью. Текущая исходная точка в Git — `main` на `e23e8af`. Все переключения ниже выполняются в [проекте Vercel «Карман»](https://vercel.com/mariaveshikova-debug/karman) под аккаунтом владельца. SHA и Deployment ID активного Production сверяются в панели перед переключением.
+
+### Production: откат и возврат
+
+1. В Vercel открой **Overview → Production Deployment**. Запиши исходный Deployment ID или неизменяемый URL, SHA, постоянный домен `karman-beta.vercel.app` и время. В **Deployments → Production** найди предыдущий деплой **Ready**, который обслуживал Production и совместим с текущей схемой и режимом Supabase. Открой его неизменяемый адрес в браузере с доступом к Vercel и проверь `/api/health`, `/login` и чтение своей истории под синтетической записью. Если подходящего второго деплоя нет, выполни **Redeploy → Production** для текущего проверенного коммита, дождись **Ready**, повтори проверки и зафиксируй оба разных Deployment ID. Один SHA у двух готовых деплоев допустим для репетиции маршрутизации. [Управление деплоями](https://vercel.com/docs/deployments/managing-deployments)
+2. Запусти smoke на постоянном адресе и сохрани результат **до отката**. В **Overview → Production Deployment → Instant Rollback** выбери совместимый предыдущий деплой, сверив его ID и домен. Подтверди откат. Сохрани кадр с отметкой отката и новым активным Deployment ID. Данные и конфигурацию Supabase оставь как есть. [Instant Rollback](https://vercel.com/docs/instant-rollback)
+3. Снова запусти smoke на том же домене. Проверь вход и чтение истории с синтетической записью. Если проверка не проходит, сразу переходи к возврату. Сохрани время и ответы HTTP **после отката**.
+4. В **Overview → Production Deployment → Undo Rollback** выбери исходный рабочий деплой, с которого началась репетиция. Подтверди возврат, сохрани активный ID и экран, на котором больше нет отметки об откате. Повтори smoke и вход с чтением истории, сохрани результаты **после возврата**. В Vercel Undo Rollback восстанавливает автоматическое назначение Production-домена последующим релизам. Если требуется доказать именно следующий автоматический выпуск, его запуск из `main` согласовывается отдельно. Ручной Redeploy фиксируется как ручной. [Undo Rollback](https://vercel.com/docs/instant-rollback#undo-a-rollback)
+
+Во всех трёх точках используется одна команда:
+
+```powershell
+$env:KARMAN_PRODUCTION_URL = 'https://karman-beta.vercel.app'
+node scripts/check-deployment.mjs
+```
+
+### Runtime Logs: реальная ошибка приложения
+
+1. Используй отдельную [ветку `ops/kt4-monitoring-rehearsal`](https://github.com/mariaveshikova-debug/karman/tree/ops/kt4-monitoring-rehearsal). Она содержит базовый код `e23e8af`. В проекте Vercel открой **Settings → Environment Variables**. Создай два переопределения со средой **Preview** и с выбранной **только** веткой `ops/kt4-monitoring-rehearsal`: `KARMAN_DATA_MODE=supabase` и `SUPABASE_PUBLISHABLE_KEY=kt4-invalid-key`. Вторая строка — заведомо неверное тестовое значение. Общие переменные и Production оставь как есть. [Переменные конкретной Preview-ветки](https://vercel.com/docs/environment-variables#preview-environment-variables)
+2. Открой **Deployments → Create Deployment**, укажи имя ветки `ops/kt4-monitoring-rehearsal` и дождись готовности нового Preview. Если ветка уже имеет деплой, можно сделать **Redeploy** именно для её Preview. Сверь ID, ветку и окружение в карточке. Используй неизменяемый URL этого Preview. [Деплой из Git reference](https://vercel.com/docs/git#creating-a-deployment-from-a-git-reference)
+3. Во вкладке с авторизацией Vercel открой DevTools → **Network**, затем один раз открой `/login` диагностического Preview. Зафиксируй HTTP 500 на запросе документа. Если видишь редирект на Vercel, сначала заверши вход в Vercel и повтори запрос. Пароль от «Кармана» для воспроизведения не нужен.
+4. Сразу открой **Logs**, выбери окружение **Preview**, нужный Deployment ID или ветку, путь `/login` и статус **500**. Открой запись запроса и сохрани время UTC, Request ID, Deployment ID, уровень и сообщение приложения `Supabase requires a URL and a publishable or legacy anon key.` В локальном прогоне это исключение возникло в коде приложения до обращения к Supabase. Для сдачи нужен фактический HTTP 500 и запись Runtime Logs этого Preview. Кадр с сообщением и идентификаторами сохрани сразу, пока запись находится в журнале. [Фильтры и время хранения Runtime Logs](https://vercel.com/docs/logs/runtime)
+5. Удали два переопределения только у диагностической ветки. Выпусти новый Preview этой ветки с корректной Preview-конфигурацией и проверь, что `/login` снова возвращает 200. Если общей корректной Preview-конфигурации ещё нет, укажи её для диагностической ветки через Vercel и выпусти новый Preview. Повтори smoke Production и проверь, что [Preview ревью PR №2](https://karman-git-fix-kt4-mobile-navigatio-4bfb10-mariaveshikova-debug.vercel.app) остаётся на своей ветке.
+
+### Подтверждения для сдачи
+
+| Этап | Что приложить | Состояние |
+| --- | --- | --- |
+| Исходная проверка | URL, SHA в Git, зелёный CI и результат публичного smoke. Исходный Deployment ID взять из панели Vercel перед репетицией. | Git, CI и HTTP-проверка подтверждены |
+| Откат Production | Скриншот Vercel с доменом, старым и новым Deployment ID или два кадра до и после. Время, результат smoke и проверки синтетической сессии. | Нужен фактический прогон в Vercel |
+| Возврат и автоматическая публикация | Скриншот после Undo Rollback с возвращённым ID, повторные проверки. Ссылку на последующий автоматический релиз приложить, если он согласован и действительно запущен. | Нужен фактический прогон в Vercel |
+| Ошибка приложения | Запись Preview Runtime Logs с `GET /login → 500`, сообщением, стеком и источником запроса. | [Подтверждена в Vercel Runtime Logs](kt4-monitoring-error.webp.png) |
+| Восстановление диагностического Preview | Открытие страницы `/login` после пересборки Preview. | Студент подтвердил удаление временных переменных, пересборку и корректное открытие страницы. HTTP-статус отдельно не проверялся. [Результаты проверки](verification.md#15-декабря-2026--ошибка-приложения-в-vercel-runtime-logs) |
+
+На скриншотах оставляй только сведения, нужные для проверки. Копии заголовков целиком, значения переменных, cookie и учётные данные в отчёт не включай.
