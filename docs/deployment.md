@@ -83,3 +83,14 @@ node scripts/check-deployment.mjs
 Владелец проекта выполняет шаги **Instant Rollback → Manage → Confirm** и сохраняет три кадра с Deployment ID и временем: до отката, после него и после возврата. После согласованного автоматического релиза сохранить четвёртое подтверждение с новым SHA и привязкой домена. До этого облачная активация «Совета Кармана» остаётся на этапе подготовки. [Порядок настройки Preview «Совета Кармана»](specs/karman-advice-ollama.md#preview-на-vercel)
 
 Владелец сообщил, что второй Production-деплой создан и открывается. Откат и возврат он выполняет вручную. Deployment ID, подтверждения переключений и следующего автодеплоя пока не приложены. [Подготовка итогового выпуска](specs/defense-release.md)
+
+## Сверка 16 декабря 2026 года перед сдачей
+
+| Проверка | Подтверждение |
+| --- | --- |
+| [Постоянный адрес](https://karman-beta.vercel.app) | `node scripts/check-deployment.mjs` подтвердил `/api/health` 200 с проверкой JSON, `/login` 200 с HTML, `/history` 307 на вход. Время 1 146, 1 609 и 308 мс соответственно. |
+| GitHub и Vercel | Для `e23e8af` зафиксирован [успешный статус Vercel](https://vercel.com/mariaveshikova-debug/karman/4H9txYiJkwqoAQ6viG5WYqHGfq8g). У открытого [PR №2](https://github.com/mariaveshikova-debug/karman/pull/2) на `34a064f` зелёные [Actions](https://github.com/mariaveshikova-debug/karman/actions/runs/49644375886) и [Preview](https://vercel.com/mariaveshikova-debug/karman/8zFw2oR9iwzLTftfuqCaAqgyJbBh). |
+| Мониторинг | [Снимок события](kt4-monitoring-error.webp.png) и [отчёт](verification.md) фиксируют ошибку конфигурации Supabase при входе и восстановление диагностического Preview. |
+| Откат Production | GitHub Deployments вернул пустой список. Статус Vercel у коммита не показывает историю переключений домена. На момент проверки в репозитории отсутствует снимок списка деплоев, по которому можно подтвердить Instant Rollback и возврат автодеплоя. |
+
+Для завершения проверить в Vercel **Deployments → Production** с историей переключений и привязкой постоянного домена. Сохранить в `docs/` снимок списка с предыдущим и восстановленным деплоем. При необходимости приложить событие Undo Rollback и следующий автоматический деплой из main. В журнал внести отдельной записью фактические дату, причину или учебную цель, версии и результат проверки после переключения. До подтверждения не приписывать ошибку из Preview рабочей версии.

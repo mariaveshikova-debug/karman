@@ -1,0 +1,15 @@
+git archive 34a064f326861b891f18729fe3646fe00e8c2cda
+node v24.22.3
+vitest run
+
+ RUN  v4.1.12 <snapshot>
+
+
+ Test Files  7 passed (7)
+      Tests  38 passed (38)
+   Start at  20:42:51
+   Duration  11.60s (transform 284ms, setup 0ms, import 925ms, tests 12.75s, environment 1ms)
+
+
+
+exit 0
