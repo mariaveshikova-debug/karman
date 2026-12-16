@@ -1,19 +1,19 @@
 "use client";
 
-import { useId, useRef } from "react";
+import { useId, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { PocketIcon } from "@/components/pocket-icon";
 import { Button } from "@/components/ui/button";
 
 export function ConfirmDeletion({
-  label, title, name, description, confirm, action, triggerText, confirmClassName,
+  label, title, name, description, confirm, action, triggerText, confirmClassName = "pocket-delete-confirm",
 }: {
   label: string;
   title: string;
   name: string;
   description: string;
   confirm: string;
-  action: () => Promise<void>;
+  action: () => Promise<void | string>;
   triggerText?: string;
   confirmClassName?: string;
 }) {
@@ -21,8 +21,10 @@ export function ConfirmDeletion({
   const trigger = useRef<HTMLButtonElement>(null);
   const cancel = useRef<HTMLButtonElement>(null);
   const id = useId();
+  const [error, setError] = useState<string>();
 
   function open() {
+    setError(undefined);
     dialog.current?.showModal();
     cancel.current?.focus();
   }
@@ -46,7 +48,13 @@ export function ConfirmDeletion({
           <h2 id={`${id}-title`}>{title}</h2>
           <p>{name}</p>
           <p id={`${id}-description`}>{description}</p>
-          <form action={action} className="pocket-delete-actions">
+          <form action={async () => {
+            setError(undefined);
+            const message = await action();
+            if (message) setError(message);
+            else dialog.current?.close();
+          }} className="pocket-delete-actions">
+            {error && <p role="alert" className="text-danger">{error}</p>}
             <DialogActions label={confirm} confirmClassName={confirmClassName} cancel={cancel} onCancel={() => dialog.current?.close()} />
           </form>
         </div>

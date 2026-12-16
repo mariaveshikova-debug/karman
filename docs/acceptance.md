@@ -19,4 +19,4 @@
 
 - [Ввод и предпросмотр](../tests/e2e/expense-form.spec.ts), [история](../tests/e2e/history.spec.ts), [навигация](../tests/e2e/mobile-navigation.spec.ts) и [проверки SQL](../tests/unit/supabase-rls.test.ts) входят в [CI ветки КТ‑4](https://github.com/mariaveshikova-debug/karman/actions/runs/49644375886). Для изоляции и фактического облачного CRUD см. [облачный прогон](verification.md).
 - [Красный лог](evidence/kt4/cbd46b0.txt) и [зелёный лог](evidence/kt4/763afd7.txt) относятся к одному сценарию увеличения расхода при нулевом остатке. [Журнал бага](bugs.md) связывает проверку с PR №1.
-- [Откат Production](kt4-rollback.png) и [настройка автопубликации](kt4-autodeploy.png) зафиксированы отдельно. [Проверка домена](deployment.md) включает три запроса без авторизации. Для проверки нового выпуска нужны его SHA из main и вход под тестовой учётной записью.
+- [Откат Production](kt4-rollback.png) и [настройка автопубликации](kt4-autodeploy.png) зафиксированы отдельно. [Проверка домена](deployment.md) включает три запроса без авторизации. Автодеплой и проверка авторизованной сессии КТ‑4 отражены в [отчёте](verification.md).

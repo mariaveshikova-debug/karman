@@ -1,4 +1,5 @@
 import { PocketIcon } from "@/components/pocket-icon";
+import { SavingsProgress } from "@/components/savings-progress";
 import { formatRubles } from "@/lib/my-pocket";
 
 interface SavingsPocketCardProps {
@@ -26,7 +27,7 @@ export function SavingsPocketCard({ title, saved, goal, icon }: SavingsPocketCar
         </div>
       </div>
       {goal !== undefined && (
-        <progress aria-label={`Накоплено: ${title}`} value={saved} max={goal} />
+        <SavingsProgress title={title} saved={saved} goal={goal} />
       )}
     </article>
   );

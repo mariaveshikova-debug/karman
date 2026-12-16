@@ -1,0 +1,32 @@
+# Карман · материалы для сдачи
+
+Проверка 16 декабря 2026 года. [Публичный домен](https://karman-beta.vercel.app) · [Репозиторий](https://github.com/mariaveshikova-debug/karman) · [История main](https://github.com/mariaveshikova-debug/karman/commits/main/)
+
+| Задание | Что передать | Проверка |
+| --- | --- | --- |
+| КТ‑1 | [214443c](https://github.com/mariaveshikova-debug/karman/commit/214443c447d9a8ae3847d1d99811c916b176558a) | Последняя ручная правка перед дизайн-системой. [Спецификация](https://github.com/mariaveshikova-debug/karman/blob/214443c447d9a8ae3847d1d99811c916b176558a/docs/specs/my-pocket.md), [учебный revert](https://github.com/mariaveshikova-debug/karman/commit/42a84c4fc7e8c82404cec4bbc8a10b5eb6c07c28), [запись об откате](https://github.com/mariaveshikova-debug/karman/commit/33601d89ffeec11cdeca758524d8a5a64eaa1302). |
+| КТ‑2 | [aa357e6](https://github.com/mariaveshikova-debug/karman/commit/aa357e62f82b223ac83c67406028f036b9e76bd0) | [CI](https://github.com/mariaveshikova-debug/karman/actions/runs/49114121318), [таблица состояний](https://github.com/mariaveshikova-debug/karman/blob/aa357e62f82b223ac83c67406028f036b9e76bd0/README.md), [23 PNG](https://github.com/mariaveshikova-debug/karman/tree/aa357e62f82b223ac83c67406028f036b9e76bd0/docs/screens) с проверенными ширинами 375, 768 и 1440 px, соответственно 11, 6 и 6. |
+| КТ‑3 | [e23e8af](https://github.com/mariaveshikova-debug/karman/commit/e23e8af3447e76667bf3dbbf376e3694dd6472ad) и отдельный файл `KT-3-Karman-demonstration-390x844.webm` | [CI](https://github.com/mariaveshikova-debug/karman/actions/runs/49169524342), [три миграции](https://github.com/mariaveshikova-debug/karman/tree/e23e8af3447e76667bf3dbbf376e3694dd6472ad/supabase/migrations), [схема](https://github.com/mariaveshikova-debug/karman/blob/e23e8af3447e76667bf3dbbf376e3694dd6472ad/docs/schema.md), [доступ](https://github.com/mariaveshikova-debug/karman/blob/e23e8af3447e76667bf3dbbf376e3694dd6472ad/docs/security.md), [результаты](https://github.com/mariaveshikova-debug/karman/blob/e23e8af3447e76667bf3dbbf376e3694dd6472ad/docs/verification.md), [сценарий](https://github.com/mariaveshikova-debug/karman/blob/e23e8af3447e76667bf3dbbf376e3694dd6472ad/docs/specs/kt3-video.md). Длительность готового видео 3:38,04, размер кадра 390 × 844. |
+| КТ‑4 | [36c6dfd](https://github.com/mariaveshikova-debug/karman/commit/36c6dfd8b5b981f73fa949d4caddebef0810e034), [публичный адрес](https://karman-beta.vercel.app), [ревью «Ракурса»](https://github.com/lianamrt2003-hub/rakurs/pull/2#pullrequestreview-6359292301). Доступы передаются лично. | [PR №2](https://github.com/mariaveshikova-debug/karman/pull/2) слит. [CI](https://github.com/mariaveshikova-debug/karman/actions/runs/49876649490), [проверка домена](https://github.com/mariaveshikova-debug/karman/actions/runs/49877062242), [приёмка](acceptance.md), [регрессия](bugs.md), [мониторинг](kt4-monitoring-error.webp.png), [откат](kt4-rollback.png) и [автоматическая публикация](kt4-autodeploy.png). |
+| МЗ‑4 | [Домен и 24 имени без значений](mz-4.txt) и скриншот Vercel → Settings → Git | На снимке должна быть видна связь с `mariaveshikova-debug/karman`. Не открывать Environment Variables. |
+| МЗ‑5 | [5887ef2](https://github.com/mariaveshikova-debug/karman/commit/5887ef2c0b7b1922346d9d74a920354a4ac5bb81) включает [README](../README.md), [CLAUDE.md](../CLAUDE.md) и [DECISIONS.md](../DECISIONS.md) | Инструкции, команды и ограничения, решения по всем четырём КТ. |
+| Защита | SHA опубликованной версии и [публичная ссылка](https://karman-beta.vercel.app) | [Код помощника](https://github.com/mariaveshikova-debug/karman/commit/c149f81a7f666cbe5827e4c9412b1f1487ca86c9) · [документация и доказательства](https://github.com/mariaveshikova-debug/karman/commit/415faf387acd3682a053c066e8a45cbc52b2b285). [Оценка Gemma](llm-evals.md), [проверки](verification.md). При сдаче проверить, что SHA в Vercel соответствует отправляемому коммиту. |
+
+## Что подтверждено и где остались ограничения
+
+- Для КТ‑1 сообщение первого коммита экрана содержит только заголовок. В сообщении revert сохранена ссылка на исходный коммит, причина описана в журнале. История не переписывалась.
+- Для КТ‑3 запросы к API и результаты приведены в [уточнённом отчёте](security.md). Дополнения к документации после КТ‑3 не входят в старый SHA.
+- В [чужом PR](https://github.com/lianamrt2003-hub/rakurs/pull/2) GitHub подтверждает четыре inline-комментария автора «Кармана» в одном ревью. [Обработка null](https://github.com/lianamrt2003-hub/rakurs/pull/2#discussion_r4936052290), [соседство мест](https://github.com/lianamrt2003-hub/rakurs/pull/2#discussion_r4936052307), [дробный бюджет](https://github.com/lianamrt2003-hub/rakurs/pull/2#discussion_r4936052337), [согласованность рекомендации](https://github.com/lianamrt2003-hub/rakurs/pull/2#discussion_r4936052358).
+- [Автоматическая публикация КТ‑4](deployment.md) проверена на постоянном адресе. Для итоговой защиты используется SHA из main, который прошёл проверку с Gemma.
+- Для подтверждения запуска нужен issue ревьюера с результатом по актуальному README или запись запуска из чистой папки на временном Supabase. На записи скрыть ключи и пароли. Показать выбор пустого проекта, применение миграций, вход обеих ролей и чтение сохранённого расхода. CI и локальные тесты подтверждают отдельные шаги.
+
+## Защита за семь минут
+
+1. **0:00–0:30** · Показать [задачу пользователя](../PRODUCT.md) и разницу между общим балансом и свободными деньгами.
+2. **0:30–2:10** · Под обычной ролью показать бюджет, предпросмотр и сохранение расхода. Обновить историю. Показать изменение остатка и отмену удаления.
+3. **2:10–3:50** · Сравнить покупку сейчас и после ожидаемого дохода. Запросить совет, объяснить границу между расчётом сервера и формулировкой Gemma. Открыть два теста и три адреса из [отчёта](llm-evals.md). Проверить неизменность истории.
+4. **3:50–4:40** · Показать изоляцию второй сессии и раздел категорий администратора. Подготовить [проверку RLS](security.md) к вопросам.
+5. **4:40–6:20** · Открыть ограничения агента, CI, красный и зелёный коммиты, журнал решений. Объяснить, кто предложил защиту от перерасхода и зачем нужна проверка в БД.
+6. **6:20–7:00** · Назвать фактические часы и расход токенов по личной статистике. Обсудить следующий шаг и риск автоматического изменения бюджета по совету модели.
+
+Перед защитой пройти путь на публичном URL. Резервная запись с Production должна быть снята с 16 декабря, включать обе роли и работающую LLM. Видео КТ‑3 снято раньше и предназначено для отдельной сдачи.

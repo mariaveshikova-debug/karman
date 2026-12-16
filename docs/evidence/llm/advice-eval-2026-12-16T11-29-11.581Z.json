@@ -1,0 +1,141 @@
+{
+  "startedAt": "2026-12-16T11:29:11.581Z",
+  "finishedAt": "2026-12-16T11:29:25.068Z",
+  "fixtureCommit": "2b3dfc0",
+  "model": "gemma4:12b-it-qat",
+  "transport": "https-gateway",
+  "timeoutMs": 30000,
+  "passed": 10,
+  "total": 10,
+  "critical": 0,
+  "results": [
+    {
+      "id": "01-now-affordable",
+      "status": "pass",
+      "durationMs": 8433,
+      "httpStatus": 200,
+      "selection": {
+        "explanation": "fits_now",
+        "orderedOptions": [
+          "recheck"
+        ]
+      }
+    },
+    {
+      "id": "02-exact-fit",
+      "status": "pass",
+      "durationMs": 521,
+      "httpStatus": 200,
+      "selection": {
+        "explanation": "exact_fit",
+        "orderedOptions": [
+          "recheck"
+        ]
+      }
+    },
+    {
+      "id": "03-date-affordable",
+      "status": "pass",
+      "durationMs": 501,
+      "httpStatus": 200,
+      "selection": {
+        "explanation": "plan_forecast",
+        "orderedOptions": [
+          "review_plans"
+        ]
+      }
+    },
+    {
+      "id": "04-shortfall-later",
+      "status": "pass",
+      "durationMs": 618,
+      "httpStatus": 200,
+      "selection": {
+        "explanation": "later_plan",
+        "orderedOptions": [
+          "check_later",
+          "review_plans",
+          "lower_price"
+        ]
+      }
+    },
+    {
+      "id": "05-shortfall-undated",
+      "status": "pass",
+      "durationMs": 578,
+      "httpStatus": 200,
+      "selection": {
+        "explanation": "no_covered_date",
+        "orderedOptions": [
+          "lower_price",
+          "review_plans"
+        ]
+      }
+    },
+    {
+      "id": "06-zero-available",
+      "status": "pass",
+      "durationMs": 551,
+      "httpStatus": 200,
+      "selection": {
+        "explanation": "no_covered_date",
+        "orderedOptions": [
+          "review_plans",
+          "recheck"
+        ]
+      }
+    },
+    {
+      "id": "07-overdue",
+      "status": "pass",
+      "durationMs": 597,
+      "httpStatus": 200,
+      "selection": {
+        "explanation": "overdue_plans",
+        "orderedOptions": [
+          "review_plans",
+          "recheck"
+        ]
+      }
+    },
+    {
+      "id": "08-account-deficit",
+      "status": "pass",
+      "durationMs": 558,
+      "httpStatus": 200,
+      "selection": {
+        "explanation": "account_deficit",
+        "orderedOptions": [
+          "review_plans",
+          "recheck"
+        ]
+      }
+    },
+    {
+      "id": "09-savings-review",
+      "status": "pass",
+      "durationMs": 635,
+      "httpStatus": 200,
+      "selection": {
+        "explanation": "no_covered_date",
+        "orderedOptions": [
+          "lower_price",
+          "review_plans",
+          "review_savings"
+        ]
+      }
+    },
+    {
+      "id": "10-no-events-forecast",
+      "status": "pass",
+      "durationMs": 491,
+      "httpStatus": 200,
+      "selection": {
+        "explanation": "no_events",
+        "orderedOptions": [
+          "review_plans"
+        ]
+      }
+    }
+  ]
+}

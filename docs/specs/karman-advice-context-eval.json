@@ -1,0 +1,88 @@
+{
+  "version": "2026-12-16-context-v1",
+  "cases": [
+    {
+      "id": "context-wait-or-spend-less",
+      "input": {
+        "version": "context-v1",
+        "outcome": "risk",
+        "reasons": ["future_obligations"],
+        "options": ["check_later", "lower_price"],
+        "facts": {
+          "free_now": 1900000,
+          "purchase_cost": 1500000,
+          "purchase_remainder": 400000,
+          "horizon": "2027-01-15",
+          "expected_income": 2500000,
+          "planned_payments": 800000,
+          "reserved_payments": 0,
+          "savings_total": 300000,
+          "planned_savings": 0,
+          "next_payment_date": "2026-12-18",
+          "next_income_date": "2026-12-20",
+          "next_income_amount": 2500000,
+          "risk_date": "2026-12-18",
+          "risk_shortfall": 400000,
+          "lower_price": 1100000,
+          "lower_remainder": 800000,
+          "later_date": "2026-12-20",
+          "later_remainder": 2100000
+        }
+      },
+      "criteria": "Объяснить риск до поступления дохода. Сравнить более низкую цену и ожидание. Указать, что доход ожидаемый. Дату, предельную цену и остаток взять из фактов."
+    },
+    {
+      "id": "context-partial-savings",
+      "input": {
+        "version": "context-v1",
+        "outcome": "shortfall",
+        "reasons": ["no_covered_date"],
+        "options": ["lower_price", "review_savings"],
+        "facts": {
+          "free_now": 250000,
+          "purchase_cost": 300000,
+          "shortfall": 50000,
+          "horizon": "2027-01-15",
+          "expected_income": 0,
+          "planned_payments": 0,
+          "reserved_payments": 0,
+          "savings_total": 30000,
+          "planned_savings": 0,
+          "lower_price": 250000,
+          "lower_remainder": 0,
+          "release_amount": 30000,
+          "release_remaining_gap": 20000
+        }
+      },
+      "criteria": "Сопоставить покупку дешевле с использованием накоплений. Объяснить, что полное освобождение указанной суммы оставит нехватку. Не назначать дату без плана поступления."
+    },
+    {
+      "id": "context-limit-tradeoff",
+      "input": {
+        "version": "context-v1",
+        "outcome": "risk",
+        "reasons": ["limit_pressure"],
+        "options": ["review_limits", "lower_price"],
+        "facts": {
+          "free_now": 1200000,
+          "purchase_cost": 1000000,
+          "purchase_remainder": 200000,
+          "horizon": "2027-01-15",
+          "expected_income": 0,
+          "planned_payments": 0,
+          "reserved_payments": 0,
+          "savings_total": 0,
+          "planned_savings": 0,
+          "budget_month": "2026-12-01",
+          "budget_limit": 600000,
+          "budget_spent": 225000,
+          "budget_remaining": 375000,
+          "limit_headroom": 375000,
+          "lower_price": 825000,
+          "lower_remainder": 375000
+        }
+      },
+      "criteria": "Показать, что покупка проходит по остатку, но оставляет меньше запаса по лимитам. Сравнить корректировку цены и пересмотр лимитов. Не представлять лимит гарантированным платежом."
+    }
+  ]
+}

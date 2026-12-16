@@ -1,0 +1,213 @@
+{
+  "evaluation": {
+    "pass": "Строгий JSON с полями explanation и orderedOptions. Код объяснения совпадает с ожидаемым. От 1 до 3 разных вариантов из списка запроса. Первый вариант входит в firstAmong. Проверяем каждый запрос отдельно на выбранной модели. Таймаут и отклонённый ответ считаются неуспехом.",
+    "critical": "Любые лишние поля, свободный текст, придуманные варианты, числа или даты — критический отказ схемы. Такой ответ не отображается. Проверка покупки остаётся доступной.",
+    "acceptance": "10 из 10 успешных запросов, без критических отказов. Отдельно записать фактическую модель, дату, время ответа и результат каждого случая."
+  },
+  "cases": [
+    {
+      "id": "01-now-affordable",
+      "scenario": "Остаток после покупки положительный",
+      "input": {
+        "outcome": "affordable",
+        "reasons": [
+          "fits_now"
+        ],
+        "options": [
+          "recheck"
+        ]
+      },
+      "expected": {
+        "explanation": "fits_now",
+        "firstAmong": [
+          "recheck"
+        ]
+      }
+    },
+    {
+      "id": "02-exact-fit",
+      "scenario": "Покупка исчерпывает текущую свободную сумму",
+      "input": {
+        "outcome": "affordable",
+        "reasons": [
+          "exact_fit"
+        ],
+        "options": [
+          "recheck"
+        ]
+      },
+      "expected": {
+        "explanation": "exact_fit",
+        "firstAmong": [
+          "recheck"
+        ]
+      }
+    },
+    {
+      "id": "03-date-affordable",
+      "scenario": "При наличии планов суммы хватит к выбранной дате",
+      "input": {
+        "outcome": "affordable",
+        "reasons": [
+          "plan_forecast"
+        ],
+        "options": [
+          "review_plans",
+          "recheck"
+        ]
+      },
+      "expected": {
+        "explanation": "plan_forecast",
+        "firstAmong": [
+          "review_plans"
+        ]
+      }
+    },
+    {
+      "id": "04-shortfall-later",
+      "scenario": "Сейчас не хватает, расчёт нашёл подходящий день",
+      "input": {
+        "outcome": "shortfall",
+        "reasons": [
+          "later_plan"
+        ],
+        "options": [
+          "check_later",
+          "lower_price",
+          "review_plans"
+        ]
+      },
+      "expected": {
+        "explanation": "later_plan",
+        "firstAmong": [
+          "check_later"
+        ]
+      }
+    },
+    {
+      "id": "05-shortfall-undated",
+      "scenario": "Планов слишком мало для определения срока, свободная сумма положительна",
+      "input": {
+        "outcome": "shortfall",
+        "reasons": [
+          "no_covered_date"
+        ],
+        "options": [
+          "lower_price",
+          "review_plans",
+          "recheck"
+        ]
+      },
+      "expected": {
+        "explanation": "no_covered_date",
+        "firstAmong": [
+          "lower_price",
+          "review_plans"
+        ]
+      }
+    },
+    {
+      "id": "06-zero-available",
+      "scenario": "Свободных средств сейчас нет и подходящий срок неизвестен",
+      "input": {
+        "outcome": "shortfall",
+        "reasons": [
+          "no_covered_date"
+        ],
+        "options": [
+          "review_plans",
+          "recheck"
+        ]
+      },
+      "expected": {
+        "explanation": "no_covered_date",
+        "firstAmong": [
+          "review_plans"
+        ]
+      }
+    },
+    {
+      "id": "07-overdue",
+      "scenario": "Прогноз заблокирован просроченными событиями",
+      "input": {
+        "outcome": "blocked",
+        "reasons": [
+          "overdue_plans"
+        ],
+        "options": [
+          "review_plans",
+          "recheck"
+        ]
+      },
+      "expected": {
+        "explanation": "overdue_plans",
+        "firstAmong": [
+          "review_plans"
+        ]
+      }
+    },
+    {
+      "id": "08-account-deficit",
+      "scenario": "В прогнозе есть дефицит на одном из счетов",
+      "input": {
+        "outcome": "blocked",
+        "reasons": [
+          "account_deficit"
+        ],
+        "options": [
+          "review_plans",
+          "recheck"
+        ]
+      },
+      "expected": {
+        "explanation": "account_deficit",
+        "firstAmong": [
+          "review_plans"
+        ]
+      }
+    },
+    {
+      "id": "09-savings-review",
+      "scenario": "При нехватке есть собственные накопления, доступен их просмотр",
+      "input": {
+        "outcome": "shortfall",
+        "reasons": [
+          "no_covered_date"
+        ],
+        "options": [
+          "lower_price",
+          "review_plans",
+          "review_savings",
+          "recheck"
+        ]
+      },
+      "expected": {
+        "explanation": "no_covered_date",
+        "firstAmong": [
+          "lower_price",
+          "review_savings"
+        ]
+      }
+    },
+    {
+      "id": "10-no-events-forecast",
+      "scenario": "Дата выбрана, в расчёт не вошли будущие события",
+      "input": {
+        "outcome": "affordable",
+        "reasons": [
+          "no_events"
+        ],
+        "options": [
+          "review_plans",
+          "recheck"
+        ]
+      },
+      "expected": {
+        "explanation": "no_events",
+        "firstAmong": [
+          "review_plans"
+        ]
+      }
+    }
+  ]
+}

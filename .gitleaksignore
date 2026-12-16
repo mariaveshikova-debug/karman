@@ -1,0 +1,4 @@
+# КТ-4. Одна заведомо неверная строка в двух инструкциях изолированного Preview.
+# Подробности и происхождение обоих совпадений указаны в docs/security.md.
+117675ef4e3ee58a8d4a53936710596b134b0063:docs/deployment.md:generic-api-key:61
+b1b023aa62dc0eba4f5f71b2de1ef308ea60e27a:docs/kt4-monitoring-rehearsal.md:generic-api-key:5

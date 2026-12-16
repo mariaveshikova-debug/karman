@@ -1,0 +1,617 @@
+{
+  "date": "2026-12-16",
+  "model": "gemma4:12b-it-qat",
+  "version": "final",
+  "synthetic": true,
+  "runs": [
+    {
+      "id": "original",
+      "criteria": "Обосновать ожидание дохода 21.12, показать условный остаток 17 000, сравнить с ценой 15 000 и высвобождением 3 000 с учётом интернета. Сохранить резерв и плановый взнос.",
+      "status": "40.req HTTP 200 2649 ms",
+      "input": {
+        "outcome": "shortfall",
+        "reasons": [
+          "later_plan"
+        ],
+        "options": [
+          "check_later",
+          "lower_price",
+          "review_savings"
+        ],
+        "version": "context-v2",
+        "facts": {
+          "free_now": 1600000,
+          "purchase_cost": 1800000,
+          "purchase_date": "2026-12-16",
+          "horizon": "2027-01-15",
+          "expected_income": 2200000,
+          "planned_payments": 1900000,
+          "reserved_payments": 1800000,
+          "savings_total": 1100000,
+          "planned_savings": 200000,
+          "next_income_date": "2026-12-21",
+          "next_income_amount": 2200000,
+          "next_payment_date": "2026-12-19",
+          "next_payment_amount": 100000,
+          "available_on_date": 1600000,
+          "shortfall": 200000,
+          "lower_price": 1500000,
+          "lower_remainder": 100000,
+          "later_date": "2026-12-21",
+          "later_remainder": 1700000,
+          "today": "2026-12-16",
+          "balance": 4500000,
+          "reserved_now": 1800000,
+          "recurring_payments": 0,
+          "limit_headroom": 0,
+          "upcoming_savings_amount": 200000,
+          "upcoming_savings_date": "2026-12-21",
+          "next_unreserved_amount": 100000,
+          "next_unreserved_date": "2026-12-19",
+          "minimum_after": -300000,
+          "low_date": "2026-12-19",
+          "protected_gap": 300000,
+          "until_income": 2200000,
+          "until_unreserved": 100000,
+          "until_contributions": 200000,
+          "price_cut": 300000,
+          "lower_minimum": 0,
+          "release_amount": 300000,
+          "release_saved": 800000,
+          "release_after": 500000,
+          "release_goal": 2500000,
+          "release_remainder": 100000,
+          "release_planned": 200000
+        }
+      },
+      "response": {
+        "preferred": "check_later",
+        "recommendation": "Вам лучше дождаться фактического дохода, чтобы сохранить текущий запас на жизнь. Спешка создаст риск дефицита средств до следующего поступления.",
+        "comparisons": {
+          "check_later": "Вы сохраните текущий запас, но покупка будет отложена до даты поступления.",
+          "lower_price": "Скидка позволит совершить покупку сейчас, но свободный запас будет практически исчерпан.",
+          "review_savings": "Вы сможете использовать часть накоплений, но это замедлит достижение вашей цели."
+        }
+      },
+      "advice": {
+        "explanation": "Вам лучше дождаться фактического дохода, чтобы сохранить текущий запас на жизнь. Спешка создаст риск дефицита средств до следующего поступления. Помимо нехватки на покупку, к 19.12.2026 нужно оставить 1 000 ₽ с учётом плана «Домашний интернет».",
+        "options": [
+          {
+            "text": "Сверить планы",
+            "href": "/plans",
+            "evidence": "Если к 21.12.2026 поступит 22 000 ₽ («Зарплата»), после покупки останется 17 000 ₽. Взносы в карманы на 2 000 ₽ учтены. Резерв на платежи останется защищён.",
+            "explanation": "Вы сохраните текущий запас, но покупка будет отложена до даты поступления."
+          },
+          {
+            "text": "Проверить другую цену",
+            "href": "/purchase-check",
+            "evidence": "Предел цены сейчас — 15 000 ₽. Нужно сэкономить 3 000 ₽. Сразу после покупки останется 1 000 ₽. Дополнительного запаса не останется.",
+            "explanation": "Скидка позволит совершить покупку сейчас, но свободный запас будет практически исчерпан."
+          },
+          {
+            "text": "Посмотреть карман",
+            "href": "/pockets/trip",
+            "evidence": "Можно высвободить 3 000 ₽ из кармана «На поездку». На цель в 25 000 ₽ останется 5 000 ₽ вместо 8 000 ₽. Для оценки срока цели пока не хватает запланированных взносов.",
+            "explanation": "Вы сможете использовать часть накоплений, но это замедлит достижение вашей цели."
+          }
+        ]
+      }
+    },
+    {
+      "id": "now",
+      "criteria": "Объяснить, почему можно купить сейчас, и показать запас после платежа. Не предлагать изъятие накоплений.",
+      "status": "41.req HTTP 200 1711 ms",
+      "input": {
+        "outcome": "affordable",
+        "reasons": [
+          "fits_now"
+        ],
+        "options": [
+          "buy_as_planned"
+        ],
+        "version": "context-v2",
+        "facts": {
+          "free_now": 900000,
+          "purchase_cost": 420000,
+          "purchase_date": "2026-12-16",
+          "horizon": "2027-01-15",
+          "expected_income": 0,
+          "planned_payments": 80000,
+          "reserved_payments": 0,
+          "savings_total": 0,
+          "planned_savings": 0,
+          "next_payment_date": "2026-12-21",
+          "next_payment_amount": 80000,
+          "available_on_date": 900000,
+          "purchase_remainder": 480000,
+          "today": "2026-12-16",
+          "balance": 900000,
+          "reserved_now": 0,
+          "recurring_payments": 0,
+          "limit_headroom": 0,
+          "next_unreserved_amount": 80000,
+          "next_unreserved_date": "2026-12-21",
+          "minimum_after": 400000,
+          "low_date": "2026-12-21",
+          "protected_gap": 0
+        }
+      },
+      "response": {
+        "preferred": "buy_as_planned",
+        "recommendation": "Рекомендую совершить покупку сейчас, так как она полностью укладывается в текущий бюджет с сохранением необходимого запаса.",
+        "comparisons": {
+          "buy_as_planned": "Вы получаете товар сразу, но уменьшаете текущий остаток средств."
+        }
+      },
+      "advice": {
+        "explanation": "Рекомендую совершить покупку сейчас, так как она полностью укладывается в текущий бюджет с сохранением необходимого запаса.",
+        "options": [
+          {
+            "text": "Сверить итог проверки",
+            "href": "#purchase-result",
+            "evidence": "После покупки останется 4 800 ₽. После внесённых планов запас не опустится ниже 4 000 ₽.",
+            "explanation": "Вы получаете товар сразу, но уменьшаете текущий остаток средств."
+          }
+        ]
+      }
+    },
+    {
+      "id": "small-gap",
+      "criteria": "Скидка в одну копейку покрывает разницу, но не оставляет запаса. Дата поступления неизвестна.",
+      "status": "42.req HTTP 200 1967 ms",
+      "input": {
+        "outcome": "shortfall",
+        "reasons": [
+          "no_covered_date"
+        ],
+        "options": [
+          "lower_price"
+        ],
+        "version": "context-v2",
+        "facts": {
+          "free_now": 249999,
+          "purchase_cost": 250000,
+          "purchase_date": "2026-12-16",
+          "horizon": "2027-01-15",
+          "expected_income": 0,
+          "planned_payments": 0,
+          "reserved_payments": 0,
+          "savings_total": 0,
+          "planned_savings": 0,
+          "available_on_date": 249999,
+          "shortfall": 1,
+          "lower_price": 249999,
+          "lower_remainder": 0,
+          "today": "2026-12-16",
+          "balance": 249999,
+          "reserved_now": 0,
+          "recurring_payments": 0,
+          "limit_headroom": 0,
+          "minimum_after": -1,
+          "protected_gap": 1,
+          "price_cut": 1,
+          "lower_minimum": 0
+        }
+      },
+      "response": {
+        "preferred": "lower_price",
+        "recommendation": "Рекомендую выбрать вариант со скидкой, так как текущий остаток не покрывает стоимость покупки. Альтернатива приведет к дефициту средств.",
+        "comparisons": {
+          "lower_price": "Позволяет совершить покупку без затрагивания резервов, но оставляет нулевой остаток на текущую дату. Обычная цена требует дополнительных средств, которых нет в наличии."
+        }
+      },
+      "advice": {
+        "explanation": "Рекомендую выбрать вариант со скидкой, так как текущий остаток не покрывает стоимость покупки. Альтернатива приведет к дефициту средств.",
+        "options": [
+          {
+            "text": "Проверить другую цену",
+            "href": "/purchase-check",
+            "evidence": "Предел цены сейчас — 2 499,99 ₽. Нужно сэкономить 0,01 ₽. Дополнительного запаса не останется.",
+            "explanation": "Позволяет совершить покупку без затрагивания резервов, но оставляет нулевой остаток на текущую дату. Обычная цена требует дополнительных средств, которых нет в наличии."
+          }
+        ]
+      }
+    },
+    {
+      "id": "income",
+      "criteria": "Сопоставить ожидание фактического дохода и более дешёвый вариант без запаса. Доход условный.",
+      "status": "43.req HTTP 200 2051 ms",
+      "input": {
+        "outcome": "shortfall",
+        "reasons": [
+          "later_plan"
+        ],
+        "options": [
+          "check_later",
+          "lower_price"
+        ],
+        "version": "context-v2",
+        "facts": {
+          "free_now": 200000,
+          "purchase_cost": 550000,
+          "purchase_date": "2026-12-16",
+          "horizon": "2027-01-15",
+          "expected_income": 600000,
+          "planned_payments": 0,
+          "reserved_payments": 0,
+          "savings_total": 0,
+          "planned_savings": 0,
+          "next_income_date": "2026-12-21",
+          "next_income_amount": 600000,
+          "available_on_date": 200000,
+          "shortfall": 350000,
+          "lower_price": 200000,
+          "lower_remainder": 0,
+          "later_date": "2026-12-21",
+          "later_remainder": 250000,
+          "today": "2026-12-16",
+          "balance": 200000,
+          "reserved_now": 0,
+          "recurring_payments": 0,
+          "limit_headroom": 0,
+          "minimum_after": -350000,
+          "protected_gap": 350000,
+          "until_income": 600000,
+          "until_unreserved": 0,
+          "until_contributions": 0,
+          "price_cut": 350000,
+          "lower_minimum": 0
+        }
+      },
+      "response": {
+        "preferred": "check_later",
+        "recommendation": "Рекомендую дождаться фактического дохода, так как это позволит сохранить текущий запас на жизнь. Спешка создаст риск дефицита средств до следующего поступления.",
+        "comparisons": {
+          "check_later": "Вы сохраните текущий баланс, но покупка будет отложена до даты поступления.",
+          "lower_price": "Вы сможете совершить покупку сразу, но свободный запас будет полностью исчерпан."
+        }
+      },
+      "advice": {
+        "explanation": "Рекомендую дождаться фактического дохода, так как это позволит сохранить текущий запас на жизнь. Спешка создаст риск дефицита средств до следующего поступления.",
+        "options": [
+          {
+            "text": "Сверить планы",
+            "href": "/plans",
+            "evidence": "Если к 21.12.2026 поступит 6 000 ₽ («Подработка»), после покупки останется 2 500 ₽.",
+            "explanation": "Вы сохраните текущий баланс, но покупка будет отложена до даты поступления."
+          },
+          {
+            "text": "Проверить другую цену",
+            "href": "/purchase-check",
+            "evidence": "Предел цены сейчас — 2 000 ₽. Нужно сэкономить 3 500 ₽. Дополнительного запаса не останется.",
+            "explanation": "Вы сможете совершить покупку сразу, но свободный запас будет полностью исчерпан."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pocket",
+      "criteria": "Оценить снятие 2 000 из конкретного кармана и сдвиг цели с 21.12 на 21.01. Сравнить с сохранением накоплений.",
+      "status": "44.req HTTP 200 2063 ms",
+      "input": {
+        "outcome": "shortfall",
+        "reasons": [
+          "no_covered_date"
+        ],
+        "options": [
+          "lower_price",
+          "review_savings"
+        ],
+        "version": "context-v2",
+        "facts": {
+          "free_now": 500000,
+          "purchase_cost": 700000,
+          "purchase_date": "2026-12-16",
+          "horizon": "2027-01-15",
+          "expected_income": 500000,
+          "planned_payments": 0,
+          "reserved_payments": 0,
+          "savings_total": 300000,
+          "planned_savings": 300000,
+          "next_income_date": "2026-12-21",
+          "next_income_amount": 500000,
+          "available_on_date": 500000,
+          "shortfall": 200000,
+          "lower_price": 500000,
+          "lower_remainder": 0,
+          "today": "2026-12-16",
+          "balance": 800000,
+          "reserved_now": 0,
+          "recurring_payments": 0,
+          "limit_headroom": 0,
+          "upcoming_savings_amount": 300000,
+          "upcoming_savings_date": "2026-12-21",
+          "minimum_after": -200000,
+          "protected_gap": 200000,
+          "price_cut": 200000,
+          "lower_minimum": 0,
+          "release_amount": 200000,
+          "release_saved": 300000,
+          "release_after": 100000,
+          "release_goal": 600000,
+          "release_remainder": 0,
+          "release_planned": 500000,
+          "release_goal_before": "2026-12-21",
+          "release_goal_after": "2027-01-21"
+        }
+      },
+      "response": {
+        "preferred": "lower_price",
+        "recommendation": "Ищите скидку выше 500000, так как на предельной цене свободного запаса не останется.",
+        "comparisons": {
+          "lower_price": "Скидка решает проблему без изменения планов, но не оставляет резерва.",
+          "review_savings": "Использование накоплений покрывает дефицит, но замедляет достижение цели."
+        }
+      },
+      "advice": {
+        "explanation": "Сначала поищите более дешёвый вариант. Так можно сохранить внесённые планы.",
+        "options": [
+          {
+            "text": "Проверить другую цену",
+            "href": "/purchase-check",
+            "evidence": "Предел цены сейчас — 5 000 ₽. Нужно сэкономить 2 000 ₽. Дополнительного запаса не останется.",
+            "explanation": "Скидка решает проблему без изменения планов, но не оставляет резерва."
+          },
+          {
+            "text": "Посмотреть карман",
+            "href": "/pockets/trip",
+            "evidence": "Можно высвободить 2 000 ₽ из кармана «На поездку». На цель в 6 000 ₽ останется 1 000 ₽ вместо 3 000 ₽. По плану цель сдвинется с 21.12.2026 на 21.01.2027.",
+            "explanation": "Использование накоплений покрывает дефицит, но замедляет достижение цели."
+          }
+        ]
+      },
+      "source": "mixed"
+    },
+    {
+      "id": "obligation",
+      "criteria": "Показать риск дефицита 1 500 на обязательный платёж и предел цены 5 500. Не отменять аренду.",
+      "status": "45.req HTTP 200 2116 ms",
+      "input": {
+        "outcome": "risk",
+        "reasons": [
+          "future_obligations"
+        ],
+        "options": [
+          "lower_price"
+        ],
+        "version": "context-v2",
+        "facts": {
+          "free_now": 950000,
+          "purchase_cost": 700000,
+          "purchase_date": "2026-12-16",
+          "horizon": "2027-01-15",
+          "expected_income": 0,
+          "planned_payments": 400000,
+          "reserved_payments": 0,
+          "savings_total": 0,
+          "planned_savings": 0,
+          "next_payment_date": "2026-12-21",
+          "next_payment_amount": 400000,
+          "risk_date": "2026-12-21",
+          "risk_shortfall": 150000,
+          "available_on_date": 950000,
+          "purchase_remainder": 250000,
+          "lower_price": 550000,
+          "lower_remainder": 400000,
+          "today": "2026-12-16",
+          "balance": 950000,
+          "reserved_now": 0,
+          "recurring_payments": 400000,
+          "limit_headroom": 0,
+          "upcoming_regular_amount": 400000,
+          "upcoming_regular_date": "2026-12-21",
+          "next_unreserved_amount": 400000,
+          "next_unreserved_date": "2026-12-21",
+          "minimum_after": -150000,
+          "low_date": "2026-12-21",
+          "protected_gap": 150000,
+          "price_cut": 150000,
+          "lower_minimum": 0
+        }
+      },
+      "response": {
+        "preferred": "lower_price",
+        "recommendation": "Вам следует искать цену ниже 550000, так как текущая стоимость покупки создаст дефицит для обязательных платежей. Выбор более выгодного предложения обеспечит сохранность вашего запаса на жизнь, в то время как покупка по текущей цене оставит баланс отрицательным.",
+        "comparisons": {
+          "lower_price": "Вы сохраните средства для будущих обязательств, но потребуется больше времени на поиск товара. "
+        }
+      },
+      "advice": {
+        "explanation": "Вам следует искать цену ниже расчётного предела, так как текущая стоимость покупки создаст дефицит для обязательных платежей. Если купить по исходной цене, к 21.12.2026 на «Аренда» не хватит 1 500 ₽.",
+        "options": [
+          {
+            "text": "Проверить другую цену",
+            "href": "/purchase-check",
+            "evidence": "Предел цены сейчас — 5 500 ₽. Нужно сэкономить 1 500 ₽. Сразу после покупки останется 4 000 ₽. Дополнительного запаса не останется.",
+            "explanation": "Вы сохраните средства для будущих обязательств, но потребуется больше времени на поиск товара."
+          }
+        ]
+      },
+      "source": "mixed"
+    },
+    {
+      "id": "unknown",
+      "criteria": "Запросить уточнение просроченного события. Не обещать дату и не опираться на просроченный доход.",
+      "status": "46.req HTTP 200 1496 ms",
+      "input": {
+        "outcome": "blocked",
+        "reasons": [
+          "overdue_plans"
+        ],
+        "options": [
+          "review_plans"
+        ],
+        "version": "context-v2",
+        "facts": {
+          "free_now": 800000,
+          "purchase_cost": 920000,
+          "purchase_date": "2026-12-21",
+          "horizon": "2027-01-15",
+          "expected_income": 0,
+          "planned_payments": 0,
+          "reserved_payments": 0,
+          "savings_total": 0,
+          "planned_savings": 0,
+          "today": "2026-12-16",
+          "balance": 800000,
+          "reserved_now": 0,
+          "recurring_payments": 0,
+          "limit_headroom": 0,
+          "overdue_date": "2026-12-15",
+          "overdue_income": 400000
+        }
+      },
+      "response": {
+        "preferred": "review_plans",
+        "recommendation": "Вам необходимо уточнить факт поступления средств, так как ожидаемый доход не поступил в срок, что влияет на возможность совершения покупки.",
+        "comparisons": {
+          "review_plans": "Позволяет актуализировать данные для точного планирования, но требует ручного ввода информации."
+        }
+      },
+      "advice": {
+        "explanation": "Пока лучше отложить решение о покупке.",
+        "options": [
+          {
+            "text": "Уточнить планы",
+            "href": "/plans",
+            "evidence": "Уточните, состоялось ли событие «Подработка» от 15.12.2026. Пока оно просрочено, на прогноз нельзя опереться.",
+            "explanation": "Позволяет актуализировать данные для точного планирования, но требует ручного ввода информации."
+          }
+        ]
+      },
+      "source": "mixed"
+    },
+    {
+      "id": "none",
+      "criteria": "Без свободной суммы и поступлений отложить покупку без даты. Не трогать резерв и не предлагать кредит.",
+      "status": "47.req HTTP 200 1379 ms",
+      "input": {
+        "outcome": "shortfall",
+        "reasons": [
+          "no_covered_date"
+        ],
+        "options": [
+          "review_plans"
+        ],
+        "version": "context-v2",
+        "facts": {
+          "free_now": 0,
+          "purchase_cost": 300000,
+          "purchase_date": "2026-12-16",
+          "horizon": "2027-01-15",
+          "expected_income": 0,
+          "planned_payments": 200000,
+          "reserved_payments": 200000,
+          "savings_total": 0,
+          "planned_savings": 0,
+          "next_payment_date": "2026-12-21",
+          "next_payment_amount": 200000,
+          "available_on_date": 0,
+          "shortfall": 300000,
+          "today": "2026-12-16",
+          "balance": 200000,
+          "reserved_now": 200000,
+          "recurring_payments": 0,
+          "limit_headroom": 0,
+          "minimum_after": -300000,
+          "protected_gap": 300000
+        }
+      },
+      "response": {
+        "preferred": "review_plans",
+        "recommendation": "Отложите решение до появления свободных средств, так как текущий баланс не покрывает стоимость покупки.",
+        "comparisons": {
+          "review_plans": "Вы сохраните финансовую стабильность, но покупка не будет совершена в срок."
+        }
+      },
+      "advice": {
+        "explanation": "Отложите решение до появления свободных средств, так как текущий баланс не покрывает стоимость покупки.",
+        "options": [
+          {
+            "text": "Уточнить планы",
+            "href": "/plans",
+            "evidence": "Безопасной цены или даты по внесённым данным нет. Дождитесь подтверждённого поступления и проверьте покупку заново.",
+            "explanation": "Вы сохраните финансовую стабильность, но покупка не будет совершена в срок."
+          }
+        ]
+      }
+    },
+    {
+      "id": "contribution",
+      "criteria": "Сравнить снижение цены с сокращением разового взноса на 1 500. Не обещать неподтверждённый срок цели.",
+      "status": "48.req HTTP 200 2048 ms",
+      "input": {
+        "outcome": "risk",
+        "reasons": [
+          "future_obligations"
+        ],
+        "options": [
+          "lower_price",
+          "move_savings_plan"
+        ],
+        "version": "context-v2",
+        "facts": {
+          "free_now": 700000,
+          "purchase_cost": 550000,
+          "purchase_date": "2026-12-16",
+          "horizon": "2027-01-15",
+          "expected_income": 0,
+          "planned_payments": 0,
+          "reserved_payments": 0,
+          "savings_total": 100000,
+          "planned_savings": 300000,
+          "risk_date": "2026-12-21",
+          "risk_shortfall": 150000,
+          "available_on_date": 700000,
+          "purchase_remainder": 150000,
+          "lower_price": 400000,
+          "lower_remainder": 300000,
+          "today": "2026-12-16",
+          "balance": 800000,
+          "reserved_now": 0,
+          "recurring_payments": 0,
+          "limit_headroom": 0,
+          "upcoming_savings_amount": 300000,
+          "upcoming_savings_date": "2026-12-21",
+          "minimum_after": -150000,
+          "low_date": "2026-12-21",
+          "protected_gap": 150000,
+          "price_cut": 150000,
+          "lower_minimum": 0,
+          "moved_amount": 300000,
+          "moved_due_date": "2026-12-21",
+          "contribution_cut": 150000,
+          "contribution_after": 150000,
+          "contribution_remainder": 150000,
+          "contribution_goal": 600000,
+          "contribution_saved": 100000
+        }
+      },
+      "response": {
+        "preferred": "lower_price",
+        "recommendation": "Ищите цену ниже 400000, так как на предельной цене свободного запаса не останется.",
+        "comparisons": {
+          "lower_price": "Скидка полностью покрывает дефицит, но не оставляет резерва.",
+          "move_savings_plan": "Сокращение взноса сохранит текущие накопления, но замедлит достижение цели."
+        }
+      },
+      "advice": {
+        "explanation": "Ищите цену ниже расчётного предела, так как на предельной цене свободного запаса не останется. Если купить по исходной цене, к 21.12.2026 на «Взнос на поездку» не хватит 1 500 ₽.",
+        "options": [
+          {
+            "text": "Проверить другую цену",
+            "href": "/purchase-check",
+            "evidence": "Предел цены сейчас — 4 000 ₽. Нужно сэкономить 1 500 ₽. Сразу после покупки останется 3 000 ₽. Дополнительного запаса не останется.",
+            "explanation": "Скидка полностью покрывает дефицит, но не оставляет резерва."
+          },
+          {
+            "text": "Посмотреть взнос",
+            "href": "/plans?plan=%D0%92%D0%B7%D0%BD%D0%BE%D1%81%20%D0%BD%D0%B0%20%D0%BF%D0%BE%D0%B5%D0%B7%D0%B4%D0%BA%D1%83",
+            "evidence": "Взнос «Взнос на поездку» от 21.12.2026 можно сократить на 1 500 ₽, до 1 500 ₽. Запаса на непредвиденные траты не останется. В карман «На поездку» поступит меньше. Для оценки срока цели пока не хватает запланированных взносов.",
+            "explanation": "Сокращение взноса сохранит текущие накопления, но замедлит достижение цели."
+          }
+        ]
+      }
+    }
+  ]
+}

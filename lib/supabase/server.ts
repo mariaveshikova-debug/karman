@@ -1,9 +1,10 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
-import { getSupabaseConfig } from "./config";
+import { getSupabaseConfig, isBudgetPlanningEnabled } from "./config";
 import { SupabaseExpenseRepository, type ExpenseDatabase } from "./expense-repository";
+import { SupabaseBudgetRepository } from "./budget-repository";
 
 export async function createSupabaseServerClient() {
   const config = getSupabaseConfig();
@@ -38,4 +39,15 @@ export async function requireExpenseRepository() {
   const { client, isAdmin } = await requireSupabaseUser();
   if (isAdmin) redirect("/admin/categories");
   return new SupabaseExpenseRepository(client);
+}
+
+export async function requireBudgetRepository() {
+  const { client, isAdmin } = await requireSupabaseUser();
+  if (isAdmin) redirect("/admin/categories");
+  return new SupabaseBudgetRepository(client);
+}
+
+export async function requirePlanningRepository() {
+  if (!isBudgetPlanningEnabled() || !getSupabaseConfig()) notFound();
+  return requireBudgetRepository();
 }

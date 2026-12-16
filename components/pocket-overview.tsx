@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import Link from "next/link";
 import { PocketIcon } from "@/components/pocket-icon";
 import { SavingsPocketCard } from "@/components/savings-pocket-card";
 import { Button } from "@/components/ui/button";
@@ -26,7 +27,8 @@ export function SavedPocketOverview() {
 export function PocketOverview({
   initialBalance = null,
   expensesKopecks = 0,
-}: { initialBalance?: number | null; expensesKopecks?: number }) {
+  purchaseCheckHref,
+}: { initialBalance?: number | null; expensesKopecks?: number; purchaseCheckHref?: string }) {
   const personal = initialBalance !== null;
   const budget = getPocketBudget(initialBalance);
   const { total, saved, reserved, available } = calculateOverviewAfterExpenses(budget, expensesKopecks);
@@ -35,6 +37,15 @@ export function PocketOverview({
     { label: "Запланированные расходы", amount: reserved },
     { label: "Свободно", amount: available },
   ];
+  const purchaseCallout = (
+    <>
+      <span className="pocket-icon-tile"><PocketIcon name="cart" /></span>
+      <div>
+        <h2 id="purchase-title">По карману ли покупка?</h2>
+        <p className="pocket-description">Проверь, можно ли купить без вреда бюджету</p>
+      </div>
+    </>
+  );
 
   return (
     <>
@@ -61,13 +72,17 @@ export function PocketOverview({
         </Button>
       </section>
 
-      <section className="pocket-callout pocket-purchase" aria-labelledby="purchase-title">
-        <span className="pocket-icon-tile"><PocketIcon name="cart" /></span>
-        <div>
-          <h2 id="purchase-title">По карману ли покупка?</h2>
-          <p className="pocket-description">Проверь, можно ли купить без вреда бюджету</p>
-        </div>
-      </section>
+      {purchaseCheckHref ? (
+        <Link
+          href={purchaseCheckHref}
+          className="pocket-callout pocket-purchase transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          aria-labelledby="purchase-title"
+        >
+          {purchaseCallout}
+        </Link>
+      ) : (
+        <section className="pocket-callout pocket-purchase" aria-labelledby="purchase-title">{purchaseCallout}</section>
+      )}
 
       <section aria-labelledby="savings-title">
         <div className="pocket-section-heading">

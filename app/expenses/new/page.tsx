@@ -5,9 +5,11 @@ import { getPocketBudget } from "@/lib/my-pocket-demo";
 import { calculateOverviewAfterExpenses } from "@/lib/my-pocket";
 import { expenseExample } from "@/lib/operations-demo";
 import { formatExpenseDate, type ExpenseOperation } from "@/lib/operations";
-import { getSupabaseConfig } from "@/lib/supabase/config";
+import { getSupabaseConfig, isBudgetPlanningEnabled } from "@/lib/supabase/config";
+import { spendableBudget } from "@/lib/supabase/budget-repository";
+import { sumKopecks } from "@/lib/budget";
 import type { ExpenseCatalog } from "@/lib/supabase/expense-repository";
-import { requireExpenseRepository } from "@/lib/supabase/server";
+import { requireBudgetRepository, requireExpenseRepository } from "@/lib/supabase/server";
 import { ScreenState } from "@/components/screen-state";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
@@ -24,13 +26,19 @@ export default async function NewExpensePage({ searchParams }: PageProps<"/expen
 
   if (getSupabaseConfig() && submit !== "success" && submit !== "error") {
     const repository = await requireExpenseRepository();
+    const planning = isBudgetPlanningEnabled();
+    const budgetRepository = planning ? await requireBudgetRepository() : null;
     const editId = typeof edit === "string" ? edit : null;
     const data = await Promise.all([
-      repository.readCatalog().then(async (catalog) => ({ catalog, balances: await repository.readAccountBalances(catalog.accounts) })),
+      repository.readCatalog().then(async (catalog) => {
+        if (budgetRepository) return { catalog, ...spendableBudget(await budgetRepository.readSnapshot()) };
+        const balances = await repository.readAccountBalances(catalog.accounts);
+        return { catalog, balances, totalKopecks: Object.values(balances).reduce(sumKopecks, 0) };
+      }),
       editId ? repository.read(editId) : null,
     ]).catch(() => null);
     return (
-      <PocketShell title={editId ? "Редактировать расход" : "Записать расход"} currentSection="expense">
+      <PocketShell title={editId ? "Редактировать расход" : "Записать расход"} currentSection="expense" budgetPlanning={planning}>
         {!data ? (
           <ScreenState kind="error" title="Не удалось загрузить данные">
             <Button asChild><Link href={editId ? `/expenses/new?edit=${encodeURIComponent(editId)}` : "/expenses/new"}>Повторить</Link></Button>
@@ -41,7 +49,7 @@ export default async function NewExpensePage({ searchParams }: PageProps<"/expen
           </ScreenState>
         ) : data[0].catalog.accounts.length === 0 ? (
           <ScreenState kind="empty" title="Пока нет счетов">
-            <Button asChild><Link href="/">На главную</Link></Button>
+            <Button asChild><Link href={planning ? "/accounts" : "/"}>{planning ? "Добавить счёт" : "На главную"}</Link></Button>
           </ScreenState>
         ) : <LiveExpenseForm data={data} editId={editId} today={today} />}
       </PocketShell>
@@ -64,10 +72,10 @@ export default async function NewExpensePage({ searchParams }: PageProps<"/expen
 }
 
 function LiveExpenseForm({
-  data: [{ catalog, balances }, expense], editId, today,
+  data: [{ catalog, balances, totalKopecks }, expense], editId, today,
 }: {
   data: [
-    { catalog: ExpenseCatalog; balances: Record<string, number> },
+    { catalog: ExpenseCatalog; balances: Record<string, number>; totalKopecks: number },
     ExpenseOperation<string, string> | null,
   ];
   editId: string | null;
@@ -91,7 +99,7 @@ function LiveExpenseForm({
         .filter((category) => category.is_active || category.id === expense?.categoryId)
         .map((category) => [category.id, category.name])),
       balances,
-      totalKopecks: Object.values(balances).reduce((sum, balance) => sum + balance, 0),
+      totalKopecks,
       previous,
       persist: persistExpense.bind(null, editId),
     }} />

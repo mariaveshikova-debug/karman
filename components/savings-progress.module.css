@@ -1,0 +1,29 @@
+.progress {
+  display: block;
+  width: 100%;
+  height: var(--spacing-progress-card);
+  overflow: hidden;
+  appearance: none;
+  border: 0;
+  border-radius: var(--radius-round);
+  background-color: var(--color-ui-secondary);
+}
+
+.progress[data-size="detail"] {
+  height: var(--spacing-ui-6);
+}
+
+.progress::-webkit-progress-bar {
+  border-radius: inherit;
+  background-color: var(--color-ui-secondary);
+}
+
+.progress::-webkit-progress-value {
+  border-radius: var(--radius-round);
+  background-color: var(--color-primary);
+}
+
+.progress::-moz-progress-bar {
+  border-radius: var(--radius-round);
+  background-color: var(--color-primary);
+}
