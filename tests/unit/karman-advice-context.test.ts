@@ -1,7 +1,8 @@
-import { expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { forecastPurchase, type BudgetSnapshot } from "@/lib/budget";
-import { buildAdviceContext, validateContextAdvice } from "@/lib/karman-advice-context";
+import { buildAdviceContext, recoverContextAdvice, validateContextAdvice } from "@/lib/karman-advice-context";
 import { isAdviceInput, makeOllamaRequest } from "@/lib/ollama-request.mjs";
+import { requestContextAdvice } from "@/lib/ollama";
 import { evaluatePurchase } from "@/lib/purchase-check";
 
 const budget: BudgetSnapshot = {
@@ -30,6 +31,11 @@ const answer = {
     { option: "lower_price", explanation: "Если покупка нужна раньше, вариант до {{lower_price}} оставит запас на ближайший платёж." },
   ],
 };
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
 
 test("контекст содержит рассчитанные итоги и варианты, без пользовательского текста и идентификаторов", () => {
   expect(isAdviceInput(context)).toBe(true);
@@ -72,4 +78,43 @@ test("совет не может выбрать чужой вариант, по�
     [first, { ...answer.options[1], explanation: "Возьмите чуть меньше, ближе к {{later_remainder}}." }],
     [{ ...first, href: "bad" }, answer.options[1]],
   ]) expect(validateContextAdvice({ ...answer, options }, context, subject)).toBeNull();
+});
+
+test("ошибка в одном пояснении сохраняет проверенную часть совета и подставляет расчёт", () => {
+  const mixed = {
+    recommendation: answer.recommendation.replace("{{free_now}}", "{{ free_now }}"),
+    options: [answer.options[0], { ...answer.options[1], explanation: "Закажите за 700 ₽." }],
+  };
+  expect(validateContextAdvice(mixed, context, subject)).toBeNull();
+  const result = recoverContextAdvice(context, subject, mixed);
+  expect(result.source).toBe("mixed");
+  expect(result.advice.explanation).toContain("Лучше дождаться дохода");
+  expect(result.advice.options[0].explanation).toContain("20.12.2026");
+  expect(result.advice.options[1].explanation).not.toContain("700");
+  const fallback = recoverContextAdvice(context, subject, {});
+  expect(fallback.source).toBe("calculation");
+  expect(fallback.advice.explanation).toMatch(/не хватает 500\s₽/);
+});
+
+test.each([
+  [400, "Invalid advice input"],
+  [502, "Ollama unavailable"],
+])("шлюз с ответом %i на context-v1 получает совместимый запрос без контекста", async (status, error) => {
+  vi.stubEnv("KARMAN_OLLAMA_URL", "http://127.0.0.1:11435/api/chat");
+  const fetchMock = vi.fn()
+    .mockResolvedValueOnce(Response.json({ error }, { status }))
+    .mockResolvedValueOnce(Response.json({ message: { content: JSON.stringify({
+      explanation: context.reasons[0], orderedOptions: ["check_later"],
+    }) } }));
+  vi.stubGlobal("fetch", fetchMock);
+  const response = await requestContextAdvice(context, true);
+  expect(response.kind).toBe("legacy");
+  expect(fetchMock).toHaveBeenCalledTimes(2);
+  const first = JSON.parse(fetchMock.mock.calls[0][1].body);
+  const second = JSON.parse(fetchMock.mock.calls[1][1].body);
+  expect(JSON.parse(first.messages[1].content)).toEqual(context);
+  expect(JSON.parse(second.messages[1].content)).toEqual({
+    outcome: context.outcome, reasons: context.reasons, options: context.options,
+  });
+  expect(fetchMock.mock.calls[0][1].signal).toBe(fetchMock.mock.calls[1][1].signal);
 });

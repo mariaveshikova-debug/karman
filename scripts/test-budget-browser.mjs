@@ -41,6 +41,7 @@ const rpcArguments = {
 const db = new PGlite();
 let adviceStatus = 502;
 let adviceCalls = 0;
+let legacyAdviceGateway = false;
 async function query(sql, values = []) {
   return db.transaction(async (tx) => {
     await tx.exec("set local role authenticated");
@@ -60,6 +61,12 @@ const api = createServer(async (request, response) => {
       const payload = JSON.parse(Buffer.concat(body).toString());
       const input = JSON.parse(payload.messages[1].content);
       adviceCalls++;
+      if (legacyAdviceGateway) {
+        if (input.version) return send(400, { error: "Invalid advice input" });
+        assert(!Object.hasOwn(input, "facts"));
+        assert.equal(input.outcome, "risk");
+        return send(200, { message: { content: '{"explanation":"limit_pressure","orderedOptions":["review_limits","lower_price"]}' } });
+      }
       assert.equal(input.version, "context-v1");
       assert.equal(typeof input.facts.free_now, "number");
       assert.equal(typeof input.facts.planned_payments, "number");
@@ -318,6 +325,14 @@ async function journey(page) {
   await expect(page.getByText(/оставшийся запас по месячным лимитам/)).toBeVisible();
   await page.getByRole("button", { name: "Получить совет" }).click();
   await expect(page.getByRole("link", { name: "Проверить оставшиеся месячные лимиты" })).toBeVisible();
+  legacyAdviceGateway = true;
+  await page.goto("/purchase-check");
+  await page.getByLabel("Что хотите купить?").fill("Наушники");
+  await page.getByLabel("Стоимость").fill("12 000");
+  await page.getByRole("button", { name: "Проверить покупку" }).click();
+  await page.getByRole("button", { name: "Получить совет" }).click();
+  await expect(page.getByText(/Gemma выбрала варианты/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Проверить оставшиеся месячные лимиты" })).toBeVisible();
   assert.equal((await history()).length, 2);
   await page.goto("/plans/budgets");
   await expect(page.getByRole("link", { name: "Редактировать бюджет «Дом»" })).toBeVisible();
@@ -394,7 +409,7 @@ async function journey(page) {
     await page.goto(`/purchase-check?advice=${mode}`);
     await expect(page.getByRole("heading", { name: title })).toBeVisible();
   }
-  assert.equal(adviceCalls, 4);
+  assert.equal(adviceCalls, 6);
   console.log("Совет: загрузка, ошибка, таймаут, повтор и демо-URL прошли; бюджет и история совпали.");
   console.log("Создание счёта, кармана и планов, проверка без записи, исполнение резерва и история прошли.");
 }

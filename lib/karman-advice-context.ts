@@ -1,5 +1,5 @@
 import { displayBudgetDate, forecastPurchase, sumKopecks, summarizeBudget, type BudgetSnapshot } from "@/lib/budget";
-import { getAdviceInput, renderAdvice, type AdviceSubject, type AdviceText } from "@/lib/karman-advice";
+import { getAdviceInput, renderAdvice, type AdviceSelection, type AdviceSubject, type AdviceText } from "@/lib/karman-advice";
 import { formatRubles } from "@/lib/my-pocket";
 import { adviceFactKinds, optionFacts, type AdviceFact, type ContextAdviceInput } from "@/lib/ollama-request.mjs";
 
@@ -93,50 +93,87 @@ export function buildAdviceContext(
 
 function groundedText(raw: unknown, facts: Facts, allowed: readonly AdviceFact[], required: AdviceFact[], max: number) {
   if (typeof raw !== "string" || raw.trim().length < 12 || raw.length > max) return null;
+  const marker = /\{\{\s*([a-z_]+)\s*\}\}/g;
   const refs = new Set<AdviceFact>();
-  const text = raw.replace(/\{\{([a-z_]+)\}\}/g, (original, key: AdviceFact) => {
+  const text = raw.replace(marker, (original, key: AdviceFact) => {
     if (!allowed.includes(key) || !Object.hasOwn(facts, key)) return original;
     refs.add(key);
     return "";
   });
   // Quantities, dates and links are supplied by the app. Model prose remains plain text.
   if (/[\p{N}\p{Sc}a-z<>%{}\[\]@]/iu.test(text) ||
-      /(?:гарантирован|точно поступ|уже (?:записал|оплатил|отложил|перев[её]л)|(?:рубл|копе|процент)|(?:понедельник|вторник|среду|четверг|пятницу|субботу|воскресенье)|(?:январ|феврал|марта|апрел|мая|июн[ья]|июл[ья]|август|сентябр|октябр|ноябр|декабр))/iu.test(text) ||
+      /(?:гарантирован|точно поступ|уже (?:записал|оплатил|отложил|перев[её]л)|(?:рубл|копе|процент)|(?:понедельник|вторник|среду|четверг|пятницу|субботу|воскресенье)|(?<!\p{L})(?:январ|феврал|марта|апрел|мая|июн[ья]|июл[ья]|август|сентябр|октябр|ноябр|декабр))/iu.test(text) ||
       /(?:один|одну|два|две|три|четыре|пять|шесть|семь|восемь|девять|десять|сто|тысяч\p{L}*)\s+(?:день|дня|дней|недел\p{L}*|месяц\p{L}*|год\p{L}*|лет)(?!\p{L})/iu.test(text) ||
       required.some((key) => !refs.has(key))) return null;
   if (allowed.length && !refs.size) return null;
-  const rendered = raw.trim().replace(/\{\{([a-z_]+)\}\}/g, (_original, key: AdviceFact) => {
-    const value = facts[key];
-    return typeof value === "number" ? formatRubles(value / 100) : displayBudgetDate(String(value));
-  });
-  return rendered;
+  return raw.trim().replace(marker, (_original, key: AdviceFact) => displayFact(facts[key]));
 }
 
-export function validateContextAdvice(value: unknown, input: ContextAdviceInput, subject: AdviceSubject): AdviceText | null {
+function displayFact(value: string | number | undefined) {
+  if (typeof value === "number") return formatRubles(value / 100);
+  return typeof value === "string" ? displayBudgetDate(value) : "";
+}
+
+function readGroundedParts(value: unknown, input: ContextAdviceInput) {
+  const parts = new Map<AdviceOption, string>();
   if (!value || typeof value !== "object" || Object.keys(value).length !== 2 ||
-    !("recommendation" in value) || !("options" in value) || !Array.isArray(value.options) ||
-    value.options.length !== Math.min(input.options.length, 2)) return null;
+    !("recommendation" in value) || !("options" in value) || !Array.isArray(value.options)) {
+    return { explanation: null, parts, entries: 0 };
+  }
   const required: AdviceFact[] = ["purchase_cost", "free_now"];
   if (input.outcome === "shortfall") required.push("shortfall");
   if (input.outcome === "risk" && input.facts.risk_date) required.push("risk_date");
   if (input.outcome === "risk" && !input.facts.risk_date && input.facts.limit_headroom) required.push("limit_headroom");
   const explanation = groundedText(value.recommendation, input.facts, Object.keys(input.facts) as AdviceFact[], required, 600);
-  if (!explanation) return null;
-  const selected: AdviceOption[] = [];
-  const rationales: string[] = [];
   for (const candidate of value.options as unknown[]) {
     if (!candidate || typeof candidate !== "object" || Object.keys(candidate).length !== 2 ||
-      !("option" in candidate) || !("explanation" in candidate)) return null;
+      !("option" in candidate) || !("explanation" in candidate)) continue;
     const option = input.options.find((item) => item === candidate.option);
-    if (!option || selected.includes(option)) return null;
+    if (!option || parts.has(option)) continue;
     const allowed = optionFacts[option].filter((fact) => Object.hasOwn(input.facts, fact));
     const primary = option === "check_later" ? "later_date" : option === "review_savings" ? "release_amount"
       : option === "lower_price" ? "lower_price" : option === "move_savings_plan" ? "moved_amount" : null;
     const rationale = groundedText(candidate.explanation, input.facts, allowed, primary ? [primary] : [], 360);
-    if (!rationale) return null;
-    selected.push(option);
-    rationales.push(rationale);
+    if (rationale) parts.set(option, rationale);
   }
-  const links = renderAdvice({ explanation: input.reasons[0], orderedOptions: selected }, subject).options;
-  return { explanation, options: links.map((link, index) => ({ ...link, explanation: rationales[index] })) };
+  return { explanation, parts, entries: value.options.length };
+}
+
+export function validateContextAdvice(value: unknown, input: ContextAdviceInput, subject: AdviceSubject): AdviceText | null {
+  const { explanation, parts, entries } = readGroundedParts(value, input);
+  if (!explanation || entries !== Math.min(input.options.length, 2) || parts.size !== entries) return null;
+  const orderedOptions = [...parts.keys()];
+  const links = renderAdvice({ explanation: input.reasons[0], orderedOptions }, subject).options;
+  return { explanation, options: links.map((link, index) => ({ ...link, explanation: parts.get(orderedOptions[index]) })) };
+}
+
+export function recoverContextAdvice(
+  input: ContextAdviceInput, subject: AdviceSubject, value?: unknown, selection?: AdviceSelection,
+) {
+  const { explanation, parts } = readGroundedParts(value, input);
+  const ordered = [...new Set([...(selection?.orderedOptions ?? []), ...parts.keys(), ...input.options])]
+    .filter((option) => input.options.includes(option)).slice(0, 2);
+  const calculated = renderAdvice({ explanation: input.reasons[0], orderedOptions: ordered }, subject);
+  const { facts } = input;
+  const amount = (key: AdviceFact) => displayFact(facts[key]);
+  const knownConsequences: Partial<Record<AdviceOption, string>> = {
+    buy_as_planned: "После покупки останется " + amount("purchase_remainder") + ".",
+    lower_price: "При такой цене расчётный остаток составит " + amount("lower_remainder") + ".",
+    check_later: "Если планы исполнятся, расчётный остаток после покупки — " + amount("later_remainder") + ".",
+    review_savings: facts.release_remaining_gap === 0 ? "По расчёту перенос этой суммы из кармана покроет нехватку."
+      : "После высвобождения средств по расчёту всё ещё не хватит " + amount("release_remaining_gap") + ".",
+    review_limits: "Запас по месячным лимитам — " + amount("limit_headroom") + ".",
+  };
+  const balances = "Свободно сейчас " + amount("free_now") + ". Покупка стоит " + amount("purchase_cost") + ".";
+  const shortfall = facts.shortfall !== undefined ? " По расчёту не хватает " + amount("shortfall") + "." : "";
+  const source = selection ? "legacy" : explanation || ordered.some((option) => parts.has(option)) ? "mixed" : "calculation";
+  return {
+    source,
+    advice: {
+      explanation: explanation ?? (balances + shortfall + " " + calculated.explanation),
+      options: calculated.options.map((link, i) => ({
+        ...link, explanation: parts.get(ordered[i]) ?? knownConsequences[ordered[i]],
+      })),
+    },
+  } as const;
 }

@@ -25,11 +25,10 @@ export function readOllamaSettings() {
   }
 }
 
-async function requestAdvice(input: AdviceInput | ContextAdviceInput) {
-  const settings = readOllamaSettings();
-  if (!settings) return { kind: "error" } as const;
-  const { url, token, model, timeoutMs } = settings;
-  const signal = AbortSignal.timeout(timeoutMs);
+type OllamaSettings = NonNullable<ReturnType<typeof readOllamaSettings>>;
+
+async function requestAdvice(input: AdviceInput | ContextAdviceInput, settings: OllamaSettings, signal: AbortSignal) {
+  const { url, token, model } = settings;
   try {
     const response = await fetch(url, {
       method: "POST",
@@ -40,26 +39,57 @@ async function requestAdvice(input: AdviceInput | ContextAdviceInput) {
       body: JSON.stringify(makeOllamaRequest(model, input)),
     });
     if (response.status === 504 || response.status === 408) return { kind: "timeout" } as const;
-    if (!response.ok) return { kind: "error" } as const;
-    const data: unknown = await response.json();
-    if (!data || typeof data !== "object" || !("message" in data)) return { kind: "error" } as const;
+    if (!response.ok) {
+      const body: unknown = response.status === 400 || response.status === 502 ? await response.json().catch(() => null) : null;
+      const message = body && typeof body === "object" && "error" in body ? body.error : null;
+      if (response.status === 400 && "version" in input && message === "Invalid advice input") {
+        return { kind: "context-unsupported" } as const;
+      }
+      if (response.status === 502 && message === "Invalid Ollama response") return { kind: "invalid-response" } as const;
+      if (response.status === 502 && "version" in input && message === "Ollama unavailable") {
+        return { kind: "context-upstream" } as const;
+      }
+      return { kind: "error", status: response.status } as const;
+    }
+    const data: unknown = await response.json().catch(() => null);
+    if (signal.aborted) return { kind: "timeout" } as const;
+    if (!data || typeof data !== "object" || !("message" in data)) return { kind: "invalid-response" } as const;
     const message = data.message;
     if (!message || typeof message !== "object" || !("content" in message) || typeof message.content !== "string"
-      || message.content.length > 2048) return { kind: "error" } as const;
-    const value: unknown = JSON.parse(message.content);
-    return { kind: "success", value } as const;
+      || message.content.length > 2048) return { kind: "invalid-response" } as const;
+    try {
+      const text = message.content.trim().replace(/^```(?:json)?\s*([\s\S]*?)\s*```$/i, "$1");
+      const value: unknown = JSON.parse(text);
+      return { kind: "success", value } as const;
+    } catch {
+      return { kind: "invalid-response" } as const;
+    }
   } catch {
     return { kind: signal.aborted ? "timeout" : "error" } as const;
   }
 }
 
 export async function requestOllamaAdvice(input: AdviceInput) {
-  const response = await requestAdvice(input);
-  if (response.kind !== "success") return response;
+  const settings = readOllamaSettings();
+  if (!settings) return { kind: "error" } as const;
+  const response = await requestAdvice(input, settings, AbortSignal.timeout(settings.timeoutMs));
+  if (response.kind !== "success") return { kind: response.kind === "timeout" ? "timeout" : "error" } as const;
   const selection = validateAdviceSelection(response.value, input);
   return selection ? { kind: "success", selection } as const : { kind: "error" } as const;
 }
 
-export function requestContextAdvice(input: ContextAdviceInput) {
-  return requestAdvice(input);
+export async function requestContextAdvice(input: ContextAdviceInput, allowLegacy = false) {
+  const settings = readOllamaSettings();
+  if (!settings) return { kind: "error", status: undefined } as const;
+  const deadline = AbortSignal.timeout(settings.timeoutMs);
+  const response = await requestAdvice(input, settings, deadline);
+  if (!allowLegacy || (response.kind !== "context-unsupported" && response.kind !== "context-upstream")) return response;
+
+  const legacy: AdviceInput = {
+    outcome: input.outcome, reasons: input.reasons, options: input.options.filter((option) => option !== "buy_as_planned"),
+  };
+  const retry = await requestAdvice(legacy, settings, deadline);
+  if (retry.kind !== "success") return response;
+  const selection = validateAdviceSelection(retry.value, legacy);
+  return selection ? { kind: "legacy", selection } as const : response;
 }

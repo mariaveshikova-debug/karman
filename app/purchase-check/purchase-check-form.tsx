@@ -161,6 +161,11 @@ function PurchaseAnswer({ initial, fields, headingRef, onEditBlocked }: {
           : retry ? <AdviceStatus kind={state.kind} /> : null}
         {!pending && state.kind === "success" && state.advice && (
           <div className="grid gap-ui-8" role="status">
+            {state.source && <p className="pocket-description">
+              {state.source === "legacy" ? "Gemma выбрала варианты. Суммы и пояснения рассчитаны Карманом."
+                : state.source === "mixed" ? "Совет Gemma дополнен проверенным расчётом Кармана."
+                  : "Варианты рассчитаны Карманом. Пояснение Gemma сейчас недоступно."}
+            </p>}
             <p>{state.advice.explanation}</p>
             <ul className="grid gap-ui-8">
               {state.advice.options.map(({ href, text, explanation }) => (
@@ -172,11 +177,11 @@ function PurchaseAnswer({ initial, fields, headingRef, onEditBlocked }: {
             </ul>
           </div>
         )}
-        {state.kind !== "success" && (
+        {(state.kind !== "success" || state.source) && (
           <form action={requestAdvice}>
             {Object.entries(fields).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
             <Button className="w-full" variant="secondary" type="submit" disabled={pending}>
-              {retry ? "Повторить запрос совета" : "Получить совет"}
+              {retry || (state.kind === "success" && state.source) ? "Повторить запрос совета" : "Получить совет"}
             </Button>
           </form>
         )}

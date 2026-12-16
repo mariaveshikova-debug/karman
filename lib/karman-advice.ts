@@ -37,7 +37,10 @@ export type AdviceState = { kind: "initial" } | {
   kind: "error" | "timeout";
   checked?: AdviceSubject;
   updated?: boolean;
-} | { kind: "success"; checked: AdviceSubject; updated: boolean; advice: AdviceText };
+} | {
+  kind: "success"; checked: AdviceSubject; updated: boolean; advice: AdviceText;
+  source?: "legacy" | "mixed" | "calculation";
+};
 
 export function getAdviceInput(subject: AdviceSubject, hasSavings: boolean): AdviceInput {
   if (subject.kind === "forecast-blocked") {
