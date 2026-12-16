@@ -22,8 +22,12 @@ export function calculatePocketOverview({
 export function calculateOverviewAfterExpenses(budget: PocketTotals, expensesKopecks: number) {
   const { saved, reserved } = calculatePocketOverview(budget);
   const totalKopecks = Math.round(budget.total * 100) - expensesKopecks;
-  const availableKopecks = totalKopecks - Math.round(saved * 100) - Math.round(reserved * 100);
+  const availableKopecks = calculateAvailableKopecks(totalKopecks, Math.round(saved * 100), Math.round(reserved * 100));
   return { total: totalKopecks / 100, saved, reserved, available: availableKopecks / 100 };
+}
+
+export function calculateAvailableKopecks(totalKopecks: number, savedKopecks = 0, reservedKopecks = 0) {
+  return totalKopecks - savedKopecks - reservedKopecks;
 }
 
 const rubles = new Intl.NumberFormat("ru-RU", {

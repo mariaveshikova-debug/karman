@@ -1,3 +1,5 @@
+import { parseRublesToKopecks } from "@/lib/money";
+
 export const expenseAccounts = {
   card: "Т-Банк · Основная карта",
   cash: "Наличные",
@@ -34,13 +36,6 @@ export interface ExpenseOperation<
   CategoryId extends string = keyof typeof expenseCategories,
 > extends ExpenseDraft<AccountId, CategoryId> {
   id: string;
-}
-
-function parseExpenseAmount(amount: string) {
-  const value = amount.trim();
-  if (!/^(?:\d{1,9}|\d{1,3}(?:[ \u00a0\u202f]\d{3}){1,2})(?:[,.]\d{1,2})?$/.test(value)) return 0;
-  const [rubles, kopecks = ""] = value.replace(/[ \u00a0\u202f]/g, "").split(/[,.]/);
-  return Number(rubles) * 100 + Number(kopecks.padEnd(2, "0"));
 }
 
 function isCalendarDate(value: unknown): value is string {
@@ -85,7 +80,7 @@ export function validateExpenseWithOptions<AccountId extends string, CategoryId 
     hasCategory: (id: string) => id is CategoryId;
   },
 ): { expense: ExpenseDraft<AccountId, CategoryId>; errors?: never } | { errors: ExpenseErrors; expense?: never } {
-  const amountKopecks = parseExpenseAmount(fields.amount);
+  const amountKopecks = parseRublesToKopecks(fields.amount);
   const title = fields.title.trim();
   const comment = fields.comment.trim();
   const { account: accountId, category: categoryId } = fields;

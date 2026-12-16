@@ -13,6 +13,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:budget:browser": "node scripts/test-budget-browser.mjs",
+    "test:advice:live": "vitest run --config vitest.advice.config.ts",
+    "advice:gateway": "node scripts/ollama-gateway.mjs",
     "test:supabase:local": "node scripts/test-supabase.mjs",
     "test:supabase:cloud": "node scripts/test-supabase.mjs"
   },

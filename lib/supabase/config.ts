@@ -1,3 +1,7 @@
+export function isBudgetPlanningEnabled() {
+  return process.env.KARMAN_BUDGET_V2 === "true";
+}
+
 function isPublishableKey(key: string) {
   if (key.startsWith("sb_publishable_")) return true;
   const [header, payload, signature] = key.split(".");

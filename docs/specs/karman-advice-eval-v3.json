@@ -1,0 +1,45 @@
+{
+  "version": "2026-12-16-budget-risk",
+  "cases": [
+    {
+      "id": "risk-01",
+      "scenario": "Денег сейчас хватает, после ближайшего платежа возникнет дефицит. Сервер нашёл дату и предельную цену.",
+      "input": {
+        "outcome": "risk",
+        "reasons": ["future_obligations"],
+        "options": ["check_later", "lower_price", "review_plans", "recheck"]
+      },
+      "expected": { "explanation": "future_obligations", "firstAmong": ["check_later", "lower_price", "review_plans"] }
+    },
+    {
+      "id": "risk-02",
+      "scenario": "Известные планы покрыты. Покупка уменьшает запас до месячных лимитов.",
+      "input": {
+        "outcome": "risk",
+        "reasons": ["limit_pressure"],
+        "options": ["lower_price", "review_limits", "recheck"]
+      },
+      "expected": { "explanation": "limit_pressure", "firstAmong": ["review_limits", "lower_price"] }
+    },
+    {
+      "id": "risk-03",
+      "scenario": "График регулярных событий не покрывает выбранную дату. Гарантировать результат нельзя.",
+      "input": {
+        "outcome": "risk",
+        "reasons": ["schedule_coverage"],
+        "options": ["review_plans", "recheck"]
+      },
+      "expected": { "explanation": "schedule_coverage", "firstAmong": ["review_plans", "recheck"] }
+    },
+    {
+      "id": "risk-04",
+      "scenario": "Внесённое разовое пополнение совпадает с периодом нехватки. Сервер нашёл сумму, которую можно освободить, и план, который можно перенести.",
+      "input": {
+        "outcome": "risk",
+        "reasons": ["future_obligations"],
+        "options": ["lower_price", "review_plans", "review_savings", "move_savings_plan", "recheck"]
+      },
+      "expected": { "explanation": "future_obligations", "firstAmong": ["lower_price", "review_savings", "move_savings_plan", "review_plans"] }
+    }
+  ]
+}

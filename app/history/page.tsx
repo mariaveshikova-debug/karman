@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { OperationHistory } from "@/components/operation-history";
 import { PocketShell } from "@/components/pocket-shell";
 import { readScreenDataState } from "@/lib/screen-state";
-import { getSupabaseConfig } from "@/lib/supabase/config";
+import { getSupabaseConfig, isBudgetPlanningEnabled } from "@/lib/supabase/config";
 import { requireExpenseRepository } from "@/lib/supabase/server";
 import { expenseHistoryPageSize } from "@/lib/supabase/expense-repository";
 import { ScreenState } from "@/components/screen-state";
@@ -23,12 +23,16 @@ export default async function HistoryPage({ searchParams }: PageProps<"/history"
     const repository = await requireExpenseRepository();
     const parsedPage = typeof pageParam === "string" ? Number(pageParam) : 1;
     const page = Number.isSafeInteger(parsedPage) && parsedPage >= 1 && parsedPage <= 1_000_000 ? parsedPage : 1;
+    const planning = isBudgetPlanningEnabled();
+    const offset = (page - 1) * expenseHistoryPageSize;
     const data = await Promise.all([
-      repository.list((page - 1) * expenseHistoryPageSize),
+      planning
+        ? (type === "transfer" ? [] : repository.listWithPlans(offset, type === "expense" || type === "income" ? type : undefined))
+        : repository.list(offset),
       repository.readCatalog(),
     ]).catch(() => null);
     return (
-      <PocketShell title="История операций" currentSection="history">
+      <PocketShell title="История операций" currentSection="history" budgetPlanning={planning}>
         {operation === "error" ? (
           <ScreenState kind="error" title="Не удалось удалить расход">
             <Button asChild><Link href="/history">К истории</Link></Button>
@@ -41,6 +45,7 @@ export default async function HistoryPage({ searchParams }: PageProps<"/history"
           categoryCodes: Object.fromEntries(data?.[1].categories.map((category) => [category.id, category.code]) ?? []),
           page,
           hasMore: data?.[0].length === expenseHistoryPageSize,
+          budgetPlanning: planning,
         }} />
       </PocketShell>
     );

@@ -10,6 +10,7 @@ export type PocketIconName =
   | "gift"
   | "gear"
   | "home"
+  | "info"
   | "piggy"
   | "pencil"
   | "plane"
