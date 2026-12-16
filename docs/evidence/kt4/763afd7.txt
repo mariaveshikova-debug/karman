@@ -1,0 +1,15 @@
+git archive 763afd7cef2d2220aa23699652754a94b6362876
+node v24.22.3
+vitest run tests/unit/supabase-rls.test.ts -t КТ-4
+
+ RUN  v4.1.12 <snapshot>
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 6 skipped (7)
+   Start at  20:39:27
+   Duration  1.72s (transform 29ms, setup 0ms, import 82ms, tests 1.40s, environment 0ms)
+
+
+
+exit 0

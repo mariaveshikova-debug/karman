@@ -72,6 +72,20 @@ Windows, Node24.16.0, npm11.13.0. npm ci завершён; npm run typecheck, np
 
 Два снимка ветки проверены отдельно: на `cbd46b0` целевой тест упал по ожидаемой причине, на `763afd7` прошли семь SQL-тестов. Push ветки запустил CI для `763afd7`. Проверки типов, Vitest, сборка и Playwright завершились успешно. [Запуск GitHub Actions](https://github.com/mariaveshikova-debug/karman/actions/runs/49163987464)
 
+## 16 декабря 2026 · Проверка отката КТ‑4
+
+У [PR №2](https://github.com/mariaveshikova-debug/karman/pull/2) на `34a064f` успешно завершились [GitHub Actions](https://github.com/mariaveshikova-debug/karman/actions/runs/49644375886) и [сборка Preview](https://vercel.com/mariaveshikova-debug/karman/8zFw2oR9iwzLTftfuqCaAqgyJbBh). [Локальная проверка снимка КТ‑4](evidence/checks/34a064f.txt) дала 38/38. Для [бага отрицательного остатка](bugs.md) сохранены два лога одного теста на отдельных коммитах.
+
+После [отката](kt4-rollback.png) и проверки [настройки домена](kt4-autodeploy.png) на постоянном адресе `https://karman-beta.vercel.app` проверены следующие запросы.
+
+| Запрос без сессии | Результат | Время |
+| --- | --- | --- |
+| `GET /api/health` | HTTP 200, JSON с подтверждением серверного слоя | 1 356 мс |
+| `GET /login` | HTTP 200, HTML страницы входа | 1 581 мс |
+| `GET /history` | HTTP 307, перенаправление на `/login` того же домена | 1 052 мс |
+
+Проверка не создавала сессий и не изменяла записи. [Мониторинг HTTP 500](kt4-monitoring-error.webp.png) проводился отдельно на диагностическом Preview.
+
 ## 15 декабря 2026 · Предрелизная проверка КТ-4
 
 | Проверка | Фактический результат |
