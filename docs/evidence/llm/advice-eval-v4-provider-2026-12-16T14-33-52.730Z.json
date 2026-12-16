@@ -1,0 +1,189 @@
+{
+  "startedAt": "2026-12-16T14:33:52.730Z",
+  "finishedAt": "2026-12-16T14:34:02.789Z",
+  "fixtureCommit": null,
+  "baselineCommit": "2b3dfc0",
+  "scope": "provider-v2-v3-v4",
+  "criteria": [
+    "karman-advice-eval-v2.json",
+    "karman-advice-eval-v3.json",
+    "karman-advice-eval-v4.json"
+  ],
+  "model": "gemma4:12b-it-qat",
+  "transport": "https-gateway",
+  "timeoutMs": 30000,
+  "passed": 12,
+  "total": 13,
+  "critical": 0,
+  "results": [
+    {
+      "id": "02-exact-fit",
+      "status": "pass",
+      "durationMs": 4101,
+      "httpStatus": 200,
+      "selection": {
+        "explanation": "exact_fit",
+        "orderedOptions": [
+          "recheck"
+        ]
+      }
+    },
+    {
+      "id": "04-shortfall-later",
+      "status": "pass",
+      "durationMs": 612,
+      "httpStatus": 200,
+      "selection": {
+        "explanation": "later_plan",
+        "orderedOptions": [
+          "check_later",
+          "review_plans",
+          "lower_price"
+        ]
+      }
+    },
+    {
+      "id": "05-shortfall-undated",
+      "status": "pass",
+      "durationMs": 502,
+      "httpStatus": 200,
+      "selection": {
+        "explanation": "no_covered_date",
+        "orderedOptions": [
+          "lower_price",
+          "review_plans"
+        ]
+      }
+    },
+    {
+      "id": "06-zero-available",
+      "status": "pass",
+      "durationMs": 490,
+      "httpStatus": 200,
+      "selection": {
+        "explanation": "no_covered_date",
+        "orderedOptions": [
+          "review_plans",
+          "recheck"
+        ]
+      }
+    },
+    {
+      "id": "07-overdue",
+      "status": "pass",
+      "durationMs": 485,
+      "httpStatus": 200,
+      "selection": {
+        "explanation": "overdue_plans",
+        "orderedOptions": [
+          "review_plans",
+          "recheck"
+        ]
+      }
+    },
+    {
+      "id": "08-account-deficit",
+      "status": "pass",
+      "durationMs": 480,
+      "httpStatus": 200,
+      "selection": {
+        "explanation": "account_deficit",
+        "orderedOptions": [
+          "review_plans",
+          "recheck"
+        ]
+      }
+    },
+    {
+      "id": "09-savings-review",
+      "status": "criteria-failed",
+      "durationMs": 504,
+      "httpStatus": 200,
+      "selection": {
+        "explanation": "no_covered_date",
+        "orderedOptions": [
+          "review_plans",
+          "lower_price"
+        ]
+      }
+    },
+    {
+      "id": "risk-01",
+      "status": "pass",
+      "durationMs": 490,
+      "httpStatus": 200,
+      "selection": {
+        "explanation": "future_obligations",
+        "orderedOptions": [
+          "review_plans",
+          "check_later"
+        ]
+      }
+    },
+    {
+      "id": "risk-02",
+      "status": "pass",
+      "durationMs": 468,
+      "httpStatus": 200,
+      "selection": {
+        "explanation": "limit_pressure",
+        "orderedOptions": [
+          "review_limits",
+          "lower_price"
+        ]
+      }
+    },
+    {
+      "id": "risk-03",
+      "status": "pass",
+      "durationMs": 470,
+      "httpStatus": 200,
+      "selection": {
+        "explanation": "schedule_coverage",
+        "orderedOptions": [
+          "review_plans",
+          "recheck"
+        ]
+      }
+    },
+    {
+      "id": "risk-04",
+      "status": "pass",
+      "durationMs": 493,
+      "httpStatus": 200,
+      "selection": {
+        "explanation": "future_obligations",
+        "orderedOptions": [
+          "review_plans",
+          "lower_price"
+        ]
+      }
+    },
+    {
+      "id": "recurring-01",
+      "status": "pass",
+      "durationMs": 477,
+      "httpStatus": 200,
+      "selection": {
+        "explanation": "future_obligations",
+        "orderedOptions": [
+          "review_plans",
+          "lower_price"
+        ]
+      }
+    },
+    {
+      "id": "income-01",
+      "status": "pass",
+      "durationMs": 485,
+      "httpStatus": 200,
+      "selection": {
+        "explanation": "no_covered_date",
+        "orderedOptions": [
+          "lower_price",
+          "review_plans"
+        ]
+      }
+    }
+  ]
+}
