@@ -136,7 +136,7 @@ Windows, Node24.16.0, npm11.13.0. npm ci завершён; npm run typecheck, np
 
 | Версия | Модульные тесты | Дополнительное подтверждение |
 | --- | --- | --- |
-| КТ‑3, `e23e8af` | [26/26](evidence/checks/e23e8af.txt) | [CI](https://github.com/mariaveshikova-debug/karman/actions/runs/49599148964). Проверены файл записи 390 × 844 и длительность 218,04 секунды. По сценарию и облачному отчёту доступны обе роли, CRUD, изоляция и ошибки. |
+| КТ‑3, `e23e8af` | [26/26](evidence/checks/e23e8af.txt) | [CI](https://github.com/mariaveshikova-debug/karman/actions/runs/49169524342). Проверены файл записи 390 × 844 и длительность 218,04 секунды. По сценарию и облачному отчёту доступны обе роли, CRUD, изоляция и ошибки. |
 | КТ‑4, `34a064f` | [38/38](evidence/checks/34a064f.txt) | [CI](https://github.com/mariaveshikova-debug/karman/actions/runs/49644375886). Для [регрессии](bugs.md) отдельно проверены коммиты до и после исправления. |
 | Итоговый код, `c149f81` | [122/122](evidence/checks/c149f81.txt) | [Три сложных сценария и демонстрационные состояния](llm-evals.md). [Облачный браузерный отчёт](evidence/cloud/karman-preview-supabase-browser-2026-12-16.json) фиксирует отдельную проверку без вызова Gemma. |
 
