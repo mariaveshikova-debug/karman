@@ -163,7 +163,12 @@ function PurchaseAnswer({ initial, fields, headingRef, onEditBlocked }: {
           <div className="grid gap-ui-8" role="status">
             <p>{state.advice.explanation}</p>
             <ul className="grid gap-ui-8">
-              {state.advice.options.map(({ href, text }) => <li key={text}><Link href={href} className="text-primary-ink underline">{text}</Link></li>)}
+              {state.advice.options.map(({ href, text, explanation }) => (
+                <li className="grid gap-ui-4" key={text}>
+                  <Link href={href} className="text-primary-ink underline">{text}</Link>
+                  {explanation && <p className="pocket-description">{explanation}</p>}
+                </li>
+              ))}
             </ul>
           </div>
         )}

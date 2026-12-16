@@ -60,12 +60,34 @@ const api = createServer(async (request, response) => {
       const payload = JSON.parse(Buffer.concat(body).toString());
       const input = JSON.parse(payload.messages[1].content);
       adviceCalls++;
+      assert.equal(input.version, "context-v1");
+      assert.equal(typeof input.facts.free_now, "number");
+      assert.equal(typeof input.facts.planned_payments, "number");
+      assert(!payload.messages[1].content.includes(user.email));
+      assert(!payload.messages[1].content.includes("Наушники"));
       if (input.outcome === "risk") {
-        assert.deepEqual(input, { outcome: "risk", reasons: ["limit_pressure"], options: ["lower_price", "review_limits", "recheck"] });
-        return send(adviceStatus, { message: { content: '{"explanation":"limit_pressure","orderedOptions":["review_limits"]}' } });
+        assert.deepEqual(input.reasons, ["limit_pressure"]);
+        assert.equal(input.facts.limit_headroom, 500000);
+        const content = JSON.stringify({
+          recommendation: "При свободных {{free_now}} покупка за {{purchase_cost}} уменьшит запас на расходы. Сохраните запас в пределах {{limit_headroom}}.",
+          options: [
+            { option: "review_limits", explanation: "Сверьте остаток лимитов {{limit_headroom}}, если ожидаете другие траты." },
+            { option: "lower_price", explanation: "Выберите товар до {{lower_price}}, чтобы оставить больше свободных денег." },
+          ],
+        });
+        return send(adviceStatus, { message: { content } });
       }
-      assert.deepEqual(input, { outcome: "affordable", reasons: ["plan_forecast"], options: ["review_plans", "recheck"] });
-      return setTimeout(() => send(adviceStatus, { message: { content: '{"explanation":"plan_forecast","orderedOptions":["review_plans"]}' } }), 350);
+      assert.deepEqual(input.reasons, ["plan_forecast"]);
+      assert.equal(input.facts.purchase_cost, 1500000);
+      assert.equal(input.facts.planned_payments, 500000);
+      const content = JSON.stringify({
+        recommendation: "На покупку за {{purchase_cost}} при свободных {{free_now}} сейчас не хватит. Ориентируйтесь на поступление к выбранному дню.",
+        options: [
+          { option: "review_plans", explanation: "Проверьте ожидаемые поступления {{expected_income}} перед покупкой." },
+          { option: "buy_as_planned", explanation: "К выбранному дню после покупки может остаться {{purchase_remainder}}." },
+        ],
+      });
+      return setTimeout(() => send(adviceStatus, { message: { content } }), 350);
     }
     if (path === "/auth/v1/token") {
       return send(200, { access_token: token, refresh_token: "local-fixture", expires_in: 3600, token_type: "bearer", user });
@@ -240,7 +262,8 @@ async function journey(page) {
   const changedBudget = await snapshot();
   adviceStatus = 200;
   await page.getByRole("button", { name: "Повторить запрос совета" }).click();
-  await expect(page.getByText("К выбранному дню суммы хватит, если внесённые планы исполнятся.")).toBeVisible();
+  await expect(page.getByText(/Ориентируйтесь на поступление к выбранному дню/)).toBeVisible();
+  await expect(page.getByText(/Проверьте ожидаемые поступления/)).toBeVisible();
   await expect(page.getByRole("link", { name: "Открыть планы и уточнить даты или суммы" })).toBeVisible();
   await expect(page.getByText("Бюджет обновился. Показан актуальный результат.")).toBeVisible();
   await expect(page.getByText(/^100\s₽$/)).toBeVisible();

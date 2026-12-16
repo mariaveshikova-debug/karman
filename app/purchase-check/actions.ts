@@ -1,13 +1,17 @@
 "use server";
 
 import { evaluatePurchase, validatePurchase, type PurchaseCheckState } from "@/lib/purchase-check";
-import { forecastPurchase, isBudgetDate, todayInMoscow } from "@/lib/budget";
+import { forecastPurchase, isBudgetDate, todayInMoscow, type BudgetSnapshot } from "@/lib/budget";
 import { isBudgetPlanningEnabled } from "@/lib/supabase/config";
 import { readPurchaseBudget } from "@/lib/supabase/purchase-budget";
-import { getAdviceInput, renderAdvice, type AdviceState } from "@/lib/karman-advice";
-import { isAdviceEnabled, requestOllamaAdvice } from "@/lib/ollama";
+import type { AdviceState } from "@/lib/karman-advice";
+import { buildAdviceContext, validateContextAdvice } from "@/lib/karman-advice-context";
+import { isAdviceEnabled, requestContextAdvice } from "@/lib/ollama";
 
-async function assessPurchase(form: FormData): Promise<{ checked: PurchaseCheckState; hasSavings?: boolean }> {
+async function assessPurchase(form: FormData): Promise<{
+  checked: PurchaseCheckState;
+  context?: { snapshot: BudgetSnapshot; cost: number; date: string | null; forecast: ReturnType<typeof forecastPurchase> };
+}> {
   const { title, costKopecks, errors } = validatePurchase(form);
   const rawDate = isBudgetPlanningEnabled() && form.get("timing") === "date" ? form.get("date") : null;
   const date = typeof rawDate === "string" && isBudgetDate(rawDate) ? rawDate : null;
@@ -21,9 +25,11 @@ async function assessPurchase(form: FormData): Promise<{ checked: PurchaseCheckS
   if ("snapshot" in budget && budget.snapshot) {
     if (date && date < budget.snapshot.today) return { checked: { kind: "invalid", errors: { date: "Укажите дату не раньше сегодня." } } };
     try {
+      const forecast = forecastPurchase(budget.snapshot, costKopecks, date);
       const { available, issue, current, safeDate, hasProjectionData, risk, limitRisk, safePrice, releaseAmount,
-        movableSavingsPlan, incomplete, coverageEnd } = forecastPurchase(budget.snapshot, costKopecks, date);
-      if (issue) return { checked: { kind: "forecast-blocked", issue } };
+        movableSavingsPlan, incomplete, coverageEnd } = forecast;
+      const context = { snapshot: budget.snapshot, cost: costKopecks, date, forecast };
+      if (issue) return { checked: { kind: "forecast-blocked", issue }, context };
       const result = evaluatePurchase(title, costKopecks, available);
       if ((risk || incomplete || coverageEnd) && result.kind === "affordable") result.kind = "risk";
       return {
@@ -34,7 +40,7 @@ async function assessPurchase(form: FormData): Promise<{ checked: PurchaseCheckS
             releaseAmount, movableSavingsPlan, incomplete, coverageEnd,
           } },
         },
-        hasSavings: budget.snapshot.pockets.some((pocket) => pocket.saved_kopecks > 0),
+        context,
       };
     } catch {
       return { checked: { kind: "error" } };
@@ -49,12 +55,18 @@ export async function checkPurchase(_previous: PurchaseCheckState, form: FormDat
 
 export async function getPurchaseAdvice(previous: string, _state: AdviceState, form: FormData): Promise<AdviceState> {
   if (!isAdviceEnabled() || !isBudgetPlanningEnabled()) return { kind: "error" };
-  const { checked, hasSavings } = await assessPurchase(form);
-  if (checked.kind !== "forecast-blocked" && (checked.kind !== "result" || !checked.result.planning)) {
+  const { checked, context } = await assessPurchase(form);
+  if (!context || (checked.kind !== "forecast-blocked" && checked.kind !== "result")) {
     return { kind: "error" };
   }
   const updated = previous !== JSON.stringify(checked);
-  const response = await requestOllamaAdvice(getAdviceInput(checked, Boolean(hasSavings)));
-  if (response.kind !== "success") return { kind: response.kind, checked, updated };
-  return { kind: "success", checked, updated, advice: renderAdvice(response.selection, checked) };
+  try {
+    const input = buildAdviceContext(checked, context.snapshot, context.cost, context.date, context.forecast);
+    const response = await requestContextAdvice(input);
+    if (response.kind !== "success") return { kind: response.kind, checked, updated };
+    const advice = validateContextAdvice(response.value, input, checked);
+    return advice ? { kind: "success", checked, updated, advice } : { kind: "error", checked, updated };
+  } catch {
+    return { kind: "error", checked, updated };
+  }
 }

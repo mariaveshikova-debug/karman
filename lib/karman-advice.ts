@@ -30,7 +30,7 @@ export interface AdviceSelection {
 
 export interface AdviceText {
   explanation: string;
-  options: { text: string; href: string }[];
+  options: { text: string; href: string; explanation?: string }[];
 }
 
 export type AdviceState = { kind: "initial" } | {
@@ -88,6 +88,7 @@ export function renderAdvice(selection: AdviceSelection, subject: AdviceSubject)
   const release = result?.planning?.releaseAmount;
   const movablePlan = result?.planning?.movableSavingsPlan;
   const options = {
+    buy_as_planned: { text: "Сверить итог проверки", href: "#purchase-result" },
     recheck: { text: "Проверить другую сумму или дату", href: "/purchase-check" },
     lower_price: { text: `Проверить вариант до ${formatRubles((result?.planning?.safePrice ?? result?.availableKopecks ?? 0) / 100)}`, href: "/purchase-check" },
     check_later: { text: nextDate ? `Открыть планы и сверить срок до ${displayBudgetDate(nextDate)}` : "Открыть планы", href: "/plans" },

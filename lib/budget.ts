@@ -228,6 +228,7 @@ export function forecastPurchase(snapshot: BudgetSnapshot, costKopecks: number, 
     coverageEnd: date && coverage && date > coverage ? coverage : null,
     safePrice: Math.max(0, Math.min(minimum, limitRisk ? limitSafePrice : minimum)),
     releaseAmount: gap > 0 && !firstGap?.issue && !selected.issue ? Math.min(gap, savingsAvailable) : 0,
+    gap,
     movableSavingsPlan: !firstGap?.issue && !selected.issue && movableSavingsPlan
       ? { id: movableSavingsPlan.id, amount: movableSavingsPlan.amount_kopecks, date: movableSavingsPlan.due_on } : null,
   };

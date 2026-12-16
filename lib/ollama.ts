@@ -1,5 +1,5 @@
 import { validateAdviceSelection, type AdviceInput } from "@/lib/karman-advice";
-import { makeOllamaRequest } from "@/lib/ollama-request.mjs";
+import { makeOllamaRequest, type ContextAdviceInput } from "@/lib/ollama-request.mjs";
 
 const defaultModel = "gemma4:12b-it-qat";
 
@@ -25,7 +25,7 @@ export function readOllamaSettings() {
   }
 }
 
-export async function requestOllamaAdvice(input: AdviceInput) {
+async function requestAdvice(input: AdviceInput | ContextAdviceInput) {
   const settings = readOllamaSettings();
   if (!settings) return { kind: "error" } as const;
   const { url, token, model, timeoutMs } = settings;
@@ -46,9 +46,20 @@ export async function requestOllamaAdvice(input: AdviceInput) {
     const message = data.message;
     if (!message || typeof message !== "object" || !("content" in message) || typeof message.content !== "string"
       || message.content.length > 2048) return { kind: "error" } as const;
-    const selection = validateAdviceSelection(JSON.parse(message.content), input);
-    return selection ? { kind: "success", selection } as const : { kind: "error" } as const;
+    const value: unknown = JSON.parse(message.content);
+    return { kind: "success", value } as const;
   } catch {
     return { kind: signal.aborted ? "timeout" : "error" } as const;
   }
+}
+
+export async function requestOllamaAdvice(input: AdviceInput) {
+  const response = await requestAdvice(input);
+  if (response.kind !== "success") return response;
+  const selection = validateAdviceSelection(response.value, input);
+  return selection ? { kind: "success", selection } as const : { kind: "error" } as const;
+}
+
+export function requestContextAdvice(input: ContextAdviceInput) {
+  return requestAdvice(input);
 }

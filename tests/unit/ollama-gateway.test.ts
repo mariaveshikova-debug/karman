@@ -6,7 +6,7 @@ import { createOllamaGateway } from "../../scripts/ollama-gateway.mjs";
 test("шлюз закрывает остальные пути и модели, проверяет токен и пересобирает upstream-запрос", async () => {
   const token = "x".repeat(32);
   const model = "gemma4:test";
-  const forward = vi.fn().mockResolvedValue(Response.json({ message: { content: "{}" }, context: ["private"] }));
+  const forward = vi.fn(async () => Response.json({ message: { content: "{}" }, context: ["private"] }));
   const api = createOllamaGateway({ token, model, forward });
   api.listen(0, "127.0.0.1");
   await once(api, "listening");
@@ -30,6 +30,20 @@ test("шлюз закрывает остальные пути и модели, �
     expect(forward).toHaveBeenCalledWith("http://127.0.0.1:11434/api/chat", expect.objectContaining({
       headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
     }));
+    const contextual = makeOllamaRequest(model, { version: "context-v1", outcome: "shortfall",
+      reasons: ["no_covered_date"], options: ["lower_price", "recheck"],
+      facts: { free_now: 120000, purchase_cost: 160000, shortfall: 40000, lower_price: 120000 },
+    });
+    const send = (request: unknown) => fetch(url + "/api/chat", { method: "POST", headers, body: JSON.stringify(request) });
+    expect((await send(contextual)).status).toBe(200);
+    expect(forward).toHaveBeenLastCalledWith("http://127.0.0.1:11434/api/chat", expect.objectContaining({
+      body: JSON.stringify(contextual),
+    }));
+    const facts = JSON.parse(contextual.messages[1].content).facts;
+    expect((await send({ ...contextual, messages: [contextual.messages[0], {
+      role: "user", content: JSON.stringify({ ...JSON.parse(contextual.messages[1].content),
+        facts: { ...facts, payment_title: "private" } }),
+    }] })).status).toBe(400);
   } finally {
     api.close();
   }
