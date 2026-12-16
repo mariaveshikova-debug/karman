@@ -1,0 +1,45 @@
+git archive cbd46b0316e87f7edfa92776e27b31ca5358075d
+node v24.22.3
+vitest run tests/unit/supabase-rls.test.ts -t КТ-4
+
+ RUN  v4.1.12 <snapshot>
+
+ ❯ tests/unit/supabase-rls.test.ts (6 tests | 1 failed | 5 skipped) 1555ms
+   × КТ-4: расход 1 000 ₽ нельзя увеличить до 1 500 ₽ при недостаточном остатке 20ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 skipped (6)
+   Start at  20:39:24
+   Duration  1.90s (transform 26ms, setup 0ms, import 72ms, tests 1.55s, environment 0ms)
+
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/supabase-rls.test.ts > КТ-4: расход 1 000 ₽ нельзя увеличить до 1 500 ₽ при недостаточном остатке
+AssertionError: promise resolved "[ { id: 'df28bce3-7226-4f71-ab58-a…' } ]" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+[
+  {
+    "id": "df28bce3-7226-4f71-ab58-aee4a0ffb805",
+  },
+]
+
+ ❯ tests/unit/supabase-rls.test.ts:59:125
+     57|   const [created] = await as<{ id: string }>(userA, insertExpense, [ac…
+     58|   try {
+     59|     await expect(as(userA, "update public.operations set amount_kopeck…
+       |                                                                                                                             ^
+     60|       .rejects.toMatchObject({ code: "P0001", message: "insufficient_b…
+     61|     expect(await as(userA, "select amount_kopecks::integer from public…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+exit 1

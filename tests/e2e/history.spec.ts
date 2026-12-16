@@ -18,7 +18,7 @@ test("записанный расход появляется в истории, 
   await expect(page).toHaveURL(/\/history$/);
   const row = page.getByRole("listitem").filter({ hasText: "Поездка в метро" });
   await expect(row).toContainText("Транспорт · Наличные");
-  await expect(row).toContainText("−125,5 ₽");
+  await expect(row).toContainText("−125,50 ₽");
   await expect(page.getByRole("heading", { name: /30 октября 2026/ })).toBeVisible();
   await page.reload();
   await expect(row).toBeVisible();

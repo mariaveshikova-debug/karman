@@ -29,8 +29,9 @@ export function calculateOverviewAfterExpenses(budget: PocketTotals, expensesKop
 const rubles = new Intl.NumberFormat("ru-RU", {
   style: "currency",
   currency: "RUB",
-  minimumFractionDigits: 0,
+  minimumFractionDigits: 2,
   maximumFractionDigits: 2,
+  trailingZeroDisplay: "stripIfInteger",
 });
 
 export function formatRubles(amount: number) {

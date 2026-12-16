@@ -18,7 +18,7 @@ test("расход записывается один раз и уменьшае�
   await page.getByLabel("Комментарий").fill("По дороге домой");
   await page.getByRole("button", { name: "Записать расход" }).click();
   const preview = page.getByRole("region", { name: "Изменения после расхода" });
-  await expect(preview).toContainText("19 874,5 ₽");
+  await expect(preview).toContainText("19 874,50 ₽");
   expect(await page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith("karman:expense:")))).toEqual([]);
   await page.getByRole("button", { name: "Вернуться к форме" }).click();
   await expect(page.getByLabel("Комментарий")).toHaveValue("По дороге домой");
@@ -27,14 +27,14 @@ test("расход записывается один раз и уменьшае�
 
   const receipt = page.getByRole("region", { name: "Расход сохранён" });
   await expect(receipt).toContainText("Кофе");
-  await expect(receipt).toContainText("125,5 ₽");
-  await expect(receipt).toContainText("19 874,5 ₽");
+  await expect(receipt).toContainText("125,50 ₽");
+  await expect(receipt).toContainText("19 874,50 ₽");
   await page.getByRole("link", { name: "На главную" }).click();
   const available = page.getByRole("region", { name: "Можно потратить" });
-  await expect(available).toContainText("19 874,5 ₽");
-  await expect(page.getByRole("region", { name: "Всего денег" })).toContainText("99 874,5 ₽");
+  await expect(available).toContainText("19 874,50 ₽");
+  await expect(page.getByRole("region", { name: "Всего денег" })).toContainText("99 874,50 ₽");
   await page.reload();
-  await expect(available).toContainText("19 874,5 ₽");
+  await expect(available).toContainText("19 874,50 ₽");
   expect(await page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith("karman:expense:")).length)).toBe(1);
 });
 
@@ -64,6 +64,27 @@ test("отказ сохранения оставляет поля заполне
   expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);
   await page.getByRole("button", { name: "Сохранить", exact: true }).click();
   await expect(page.getByRole("region", { name: "Расход сохранён" })).toContainText("Продукты на ужин");
+});
+
+test("предпросмотр без подтверждения не меняет бюджет и историю после перезагрузки", async ({ page }) => {
+  await page.goto("/");
+  const available = page.getByRole("region", { name: "Можно потратить" });
+  await expect(available).toContainText("20 000 ₽");
+
+  await page.getByRole("link", { name: "Записать" }).click();
+  await page.getByLabel("Сумма").fill("125,50");
+  await page.getByLabel("Название покупки").fill("Поездка на метро");
+  await page.getByLabel("Оплачено со счёта").selectOption("card");
+  await page.getByLabel("Категория").selectOption("transport");
+  await page.getByRole("button", { name: "Записать расход" }).click();
+  await expect(page.getByRole("region", { name: "Изменения после расхода" })).toContainText("19 874,50 ₽");
+
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Записать расход" })).toBeVisible();
+  await page.getByRole("link", { name: "История" }).click();
+  await expect(page.getByRole("heading", { name: "Пока нет операций" })).toBeVisible();
+  await page.getByRole("link", { name: "Мой карман" }).click();
+  await expect(available).toContainText("20 000 ₽");
 });
 
 test("недостаток общего остатка оставляет исходные данные и не открывает предпросмотр", async ({ page }) => {

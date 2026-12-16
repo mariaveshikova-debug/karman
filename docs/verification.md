@@ -71,3 +71,75 @@ Windows, Node24.16.0, npm11.13.0. npm ci завершён; npm run typecheck, np
 Повтор прогона — `KARMAN_TEST_KT4=1` и `KARMAN_TEST_APP_URL` с адресом локального предпросмотра, затем `npm run test:supabase:cloud -- --project-ref=<project-ref>`. Сценарий с конкурирующими транзакциями также прошёл в отдельном PostgreSQL. [Журнал бага](bugs.md)
 
 Два снимка ветки проверены отдельно: на `cbd46b0` целевой тест упал по ожидаемой причине, на `763afd7` прошли семь SQL-тестов. Push ветки запустил CI для `763afd7`. Проверки типов, Vitest, сборка и Playwright завершились успешно. [Запуск GitHub Actions](https://github.com/mariaveshikova-debug/karman/actions/runs/49163987464)
+
+## 16 декабря 2026 · Проверка отката КТ‑4
+
+У [PR №2](https://github.com/mariaveshikova-debug/karman/pull/2) на `34a064f` успешно завершились [GitHub Actions](https://github.com/mariaveshikova-debug/karman/actions/runs/49644375886) и [сборка Preview](https://vercel.com/mariaveshikova-debug/karman/8zFw2oR9iwzLTftfuqCaAqgyJbBh). [Локальная проверка снимка КТ‑4](evidence/checks/34a064f.txt) дала 38/38. Для [бага отрицательного остатка](bugs.md) сохранены два лога одного теста на отдельных коммитах.
+
+После [отката](kt4-rollback.png) и проверки [настройки домена](kt4-autodeploy.png) на постоянном адресе `https://karman-beta.vercel.app` проверены следующие запросы.
+
+| Запрос без сессии | Результат | Время |
+| --- | --- | --- |
+| `GET /api/health` | HTTP 200, JSON с подтверждением серверного слоя | 1 356 мс |
+| `GET /login` | HTTP 200, HTML страницы входа | 1 581 мс |
+| `GET /history` | HTTP 307, перенаправление на `/login` того же домена | 1 052 мс |
+
+Проверка не создавала сессий и не изменяла записи. [Мониторинг HTTP 500](kt4-monitoring-error.webp.png) проводился отдельно на диагностическом Preview.
+
+## 15 декабря 2026 · Предрелизная проверка КТ-4
+
+| Проверка | Фактический результат |
+| --- | --- |
+| Базовый релиз | В `main` находится `e23e8af`. GitHub Actions на этом коммите завершился успешно. |
+| Node.js 24.22.3 | Прошли `npm run typecheck` и 26 тестов Vitest. |
+| Ключевой сценарий | На локальном production-сервере в режиме КТ-2 прошли 38 тестов Playwright, включая новый тест предпросмотра без подтверждения. После перезагрузки история пуста, доступная сумма прежняя. |
+| Smoke в режиме Supabase | Локальный production-сервер с облачным Supabase вернул HTTP 200 и ожидаемый JSON для `/api/health`, HTTP 200 для `/login` и HTTP 307 на `/login` для гостевого `/history`. |
+| Отказы smoke | В деморежиме скрипт завершился с кодом 1 после HTTP 404 страницы входа. Недоступный сервер и отсутствующий URL также дали код 1. |
+| Vercel и откат | На момент проверки у репозитория не было зарегистрированных GitHub Deployments. URL Vercel, активный Deployment ID и результаты фактического отката ожидают подключения Vercel. |
+| Мониторинг Production | Скрипт проверен локально. Workflow и расписание подготовлены, облачный запуск ожидает Production URL и публикации workflow в `main`. |
+
+[Критерии приёмки](acceptance.md) · [Инструкция выпуска, отката и мониторинга](deployment.md) · [GitHub Actions базового релиза](https://github.com/mariaveshikova-debug/karman/actions/runs/49169524342)
+
+## 15 декабря 2026 · Мобильная навигация и проверка Production
+
+| Проверка | Фактический результат |
+| --- | --- |
+| Воспроизведение | На исходной сборке навигация была вне видимой области при загрузке на 375 × 640, 390 × 844 и 844 × 390. Отдельная проверка также зафиксировала отсутствие `viewport-fit=cover`. |
+| Исправление | Production-сборка Next.js с проверкой TypeScript прошла. В Chromium прошли 43 теста Playwright. В их числе прокрутка до последнего блока без перекрытия, переход на форму, эмуляция безопасной области с отступом 34 px снизу и сохранение десктопной компоновки. |
+| Доступность текущего Production | [Публичный адрес](https://karman-beta.vercel.app) вернул HTTP 200 для `/api/health` и `/login`; гостевой `/history` вернул HTTP 307 на `/login`. Это проверка текущего деплоя до публикации исправления. |
+| Публикация исправления | Локальные изменения подготовлены. Vercel Preview с исправлением, переключение Production и репетиция отката ещё не выполнены. |
+| Мониторинг | Подтверждённый Production URL задан по умолчанию в workflow. Запуск по расписанию начнётся после публикации workflow в `main`. |
+
+[Правила мобильной оболочки](../DESIGN.md) · [Порядок выпуска и отката](deployment.md)
+
+## 15 декабря 2026 · Подготовка фактического отката и регистрации ошибки
+
+- [PR №2](https://github.com/mariaveshikova-debug/karman/pull/2) открыт для ревью, слияния нет. `main` остаётся на `e23e8af`. [GitHub Actions PR](https://github.com/mariaveshikova-debug/karman/actions/runs/49596316719) завершился успешно. Vercel подтвердил [деплой Preview](https://vercel.com/mariaveshikova-debug/karman/9MbdmxHtcQ6Diw5XsZnVweT792p9). Прямой Preview защищён авторизацией Vercel.
+- На [текущем Production](https://karman-beta.vercel.app) проверка без учётных данных дала HTTP 200 для `/api/health` и `/login`, HTTP 307 для гостевого `/history` на `/login`. Deployment ID активного Production сверяется в панели перед откатом.
+- На изолированной локальной production-сборке заведомо неверное значение ключа вызвало HTTP 500 на `GET /login`. В журнале процесса записано исключение приложения `Supabase requires a URL and a publishable or legacy anon key.` Контрольный `GET /api/health` вернул HTTP 200 до и после ошибки. Это локальная репетиция, облачная запись Runtime Logs ещё не собрана.
+- Для изоляции создана [диагностическая ветка `ops/kt4-monitoring-rehearsal`](https://github.com/mariaveshikova-debug/karman/tree/ops/kt4-monitoring-rehearsal) на `e23e8af`. В журнал сдачи после выполнения добавляются реальные Deployment ID трёх состояний Production, результат Undo Rollback и Request ID ошибки в Preview. [Последовательность и чек-лист подтверждений](deployment.md#репетиция-кт-4-с-открытым-pr-2)
+- После первого Preview студент сообщил, что вход в приложение прошёл. В диагностическую ветку отправлен отдельный [коммит `b1b023a`](https://github.com/mariaveshikova-debug/karman/commit/b1b023aa62dc0eba4f5f71b2de1ef308ea60e27a), который добавляет памятку без изменений кода приложения. [GitHub Actions](https://github.com/mariaveshikova-debug/karman/actions/runs/49610331122) завершился успешно. Vercel подтвердил [готовность нового деплоя](https://vercel.com/mariaveshikova-debug/karman/4xpRhVySmbDv441w8jYYXFm1Fusb). Гостевой запрос к [диагностическому `/login`](https://karman-git-ops-kt4-monitoring-rehearsal-mariaveshikova-debug.vercel.app/login?kt4_rehearsal=b1b023a) вернул HTTP 302 на авторизацию Vercel. Статус запроса после авторизации и запись Runtime Logs ещё не подтверждены.
+
+## 15 декабря 2026 · Ошибка приложения в Vercel Runtime Logs
+
+| Проверка | Фактический результат |
+| --- | --- |
+| Реальный запрос к приложению | После входа в Vercel `GET /login` на диагностическом Preview вернул HTTP 500. |
+| Среда и исходный код | Preview, ветка `ops/kt4-monitoring-rehearsal`, коммит `b1b023a`. [Карточка деплоя](https://vercel.com/mariaveshikova-debug/karman/4xpRhVySmbDv441w8jYYXFm1Fusb) |
+| Запись Runtime Logs | Выбранная строка от 15 декабря с отметкой времени `21:53:53.291` на скриншоте. Vercel показывает источник `Middleware`, маршрут выполнения `/_middleware`, рантайм `nodejs24.x` и стек вызовов. |
+| Причина отказа | Код приложения отклонил намеренно неверную конфигурацию Supabase. В журнале записано `Supabase requires a URL and a publishable or legacy anon key.` |
+| Идентификаторы | Видимая часть Request ID содержит `1797360833103-256461f0c0…`. Полный Request ID обрезан на скриншоте. Deployment ID начинается с `dpl_4xpRhVySmbDv441w8jYYXFm…`. |
+| Восстановление | Студент подтвердил удаление двух временных переменных и пересборку Preview ветки `ops/kt4-monitoring-rehearsal`. После пересборки страница `/login` снова открылась корректно в браузере студента. HTTP-статус отдельно не проверялся. |
+
+[Скриншот Vercel Runtime Logs](kt4-monitoring-error.webp.png) · [Инструкция пересборки и проверки](deployment.md#runtime-logs-реальная-ошибка-приложения)
+
+## 15 декабря 2026 · Проверки после ревью PR №2
+
+| Проверка | Результат |
+| --- | --- |
+| Расписание мониторинга | Проверена конфигурация `17 */6 * * *` и ручной запуск `workflow_dispatch`. Расписание начнёт действовать после публикации workflow в основной ветке. |
+| Диагностика | На локальном HTTP-сервере проверены штатный ответ, неожиданный статус, неверные JSON и Content-Type, некорректный и неожиданный редиректы, сетевой обрыв и тайм-аут. В выводе не появились тестовые значения из тела ответа, заголовков и URL сервера. |
+| Суммы | Unit-тесты закрепили показ целых рублей без копеек и двух знаков у дробной суммы. Браузерные проверки подтвердили обновлённый формат в предпросмотре, подтверждении, истории и обзоре бюджета после перезагрузки. |
+| Регрессия | На Node.js 24.22.3 прошли typecheck, production-сборка, 38 тестов Vitest и 43 теста Playwright в деморежиме. Облачный сценарий получил обновлённое ожидание формата суммы. Его повторный запуск и проверка мобильной навигации на физическом смартфоне ожидаются отдельно. |
+
+[Скриншот мониторинга Vercel](kt4-monitoring-error.webp.png) · [Проведённое ревью «Ракурса»](https://github.com/lianamrt2003-hub/rakurs/pull/2#pullrequestreview-6359292301)

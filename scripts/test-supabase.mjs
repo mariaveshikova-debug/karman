@@ -244,7 +244,7 @@ async function runChecks() {
       await expect(page).toHaveURL(/\/history$/);
       await page.reload();
       const historyRow = page.getByRole("listitem").filter({ hasText: "Синтетический расход из браузера" });
-      await expect(historyRow).toContainText("125,5");
+      await expect(historyRow).toContainText("−125,50 ₽");
       const filters = page.getByRole("navigation", { name: "Виды операций" });
       await expect(filters.getByRole("link")).toHaveText(["Все", "Расходы", "Доходы", "Переводы"]);
       await historyRow.getByRole("link", { name: /Изменить расход/ }).click();
