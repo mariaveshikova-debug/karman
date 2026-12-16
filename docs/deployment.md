@@ -6,7 +6,7 @@
 
 1. В [списке деплоев](kt4-rollback.png) строка `Redeploy of Gm4uRvP5Y` отмечена красным значком Production. После Instant Rollback синяя отметка возврата стоит у `e23e8af` из `main`. Префикс исходного деплоя совпадает с [карточкой Vercel из GitHub](https://vercel.com/mariaveshikova-debug/karman/Gm4uRvP5YoEds6oQ6fq5DkATYtcC). Это переключение между сборками одного SHA.
 2. В [настройках Production](kt4-autodeploy.png) видны ветка `main`, включённое автоматическое назначение доменов и `karman-beta.vercel.app`. Снимок подтверждает состояние настройки. Последовательность нажатий в панели, включая Undo Rollback, по нему установить нельзя.
-3. После получения снимков агент запустил `node scripts/check-deployment.mjs` на [публичном домене](https://karman-beta.vercel.app). Результаты для гостя приведены в [отчёте](verification.md). При следующем автоматическом выпуске из main нужно сверить новый SHA, статус Vercel и доступность домена.
+3. После получения снимков агент запустил `node scripts/check-deployment.mjs` на [публичном домене](https://karman-beta.vercel.app). Результаты для гостя приведены в [отчёте](verification.md). После слияния PR №2 подтверждены [36c6dfd](https://github.com/mariaveshikova-debug/karman/commit/36c6dfd8b5b981f73fa949d4caddebef0810e034) · [CI](https://github.com/mariaveshikova-debug/karman/actions/runs/49876649490) · [Vercel](https://vercel.com/mariaveshikova-debug/karman/Eq7HzUdhJMfqj58XwjTscrqPb1zX) · [проверка домена](https://github.com/mariaveshikova-debug/karman/actions/runs/49877062242).
 
 ## Выпуск
 
@@ -78,27 +78,18 @@ node scripts/check-deployment.mjs
 | --- | --- | --- |
 | Исходная проверка | URL, SHA в Git, зелёный CI и результат публичного smoke. Исходный Deployment ID взять из панели Vercel перед репетицией. | Git, CI и HTTP-проверка подтверждены |
 | Откат Production | [Список деплоев Vercel](kt4-rollback.png) | Повторный деплой отключён, у исходной версии из main видна отметка отката. |
-| Возврат и автоматическая публикация | [Настройки Production](kt4-autodeploy.png) | Для ветки main включено автоматическое назначение домена. Следующий релиз проверяется по SHA и доступности приложения. |
+| Возврат и автоматическая публикация | [Настройки Production](kt4-autodeploy.png) | Для ветки main включено автоматическое назначение домена. Автоматический выпуск КТ‑4 подтверждён для [36c6dfd](https://github.com/mariaveshikova-debug/karman/commit/36c6dfd8b5b981f73fa949d4caddebef0810e034). |
 | Ошибка приложения | Запись Preview Runtime Logs с `GET /login → 500`, сообщением, стеком и источником запроса. | [Подтверждена в Vercel Runtime Logs](kt4-monitoring-error.webp.png) |
 | Восстановление диагностического Preview | Открытие страницы `/login` после пересборки Preview. | Студент подтвердил удаление временных переменных, пересборку и корректное открытие страницы. HTTP-статус отдельно не проверялся. [Результаты проверки](verification.md#15-декабря-2026--ошибка-приложения-в-vercel-runtime-logs) |
 
 На скриншотах оставляй только сведения, нужные для проверки. Копии заголовков целиком, значения переменных, cookie и учётные данные в отчёт не включай.
 
-### Подготовка к репетиции 16 декабря 2026
+### Результат выпуска КТ‑4
 
-Публичный домен `karman-beta.vercel.app` прошёл smoke: `/api/health` — HTTP 200 за 1 212 мс, `/login` — HTTP 200 за 1 955 мс, `/history` — HTTP 307 за 423 мс. GitHub подтвердил `main` на `e23e8af` и открытый PR №2 на `34a064f`. Активный и предыдущий совместимый Deployment ID предстоит взять из панели Vercel. Публичный smoke и SHA в Git не подтверждают фактическое переключение домена.
+[36c6dfd](https://github.com/mariaveshikova-debug/karman/commit/36c6dfd8b5b981f73fa949d4caddebef0810e034) · [CI](https://github.com/mariaveshikova-debug/karman/actions/runs/49876649490) · [Vercel](https://vercel.com/mariaveshikova-debug/karman/Eq7HzUdhJMfqj58XwjTscrqPb1zX) · [проверка домена](https://github.com/mariaveshikova-debug/karman/actions/runs/49877062242)
 
-Владелец проекта выполняет шаги **Instant Rollback → Manage → Confirm** и сохраняет три кадра с Deployment ID и временем: до отката, после него и после возврата. После согласованного автоматического релиза сохранить четвёртое подтверждение с новым SHA и привязкой домена. До этого облачная активация «Совета Кармана» остаётся на этапе подготовки. [Порядок настройки Preview «Совета Кармана»](specs/karman-advice-ollama.md#preview-на-vercel)
+После слияния [PR №2](https://github.com/mariaveshikova-debug/karman/pull/2) Vercel присвоил новой сборке статус success. Публичная форма входа получила параметры мобильной компоновки из этого коммита. Подтверждена работа на домене с сессией обычного пользователя. [Подробности](verification.md).
 
-Владелец сообщил, что второй Production-деплой создан и открывается. Откат и возврат он выполняет вручную. Deployment ID, подтверждения переключений и следующего автодеплоя пока не приложены. [Подготовка итогового выпуска](specs/defense-release.md)
+## Итоговый выпуск с Gemma
 
-## Сверка 16 декабря 2026 года перед сдачей
-
-| Проверка | Подтверждение |
-| --- | --- |
-| [Постоянный адрес](https://karman-beta.vercel.app) | `node scripts/check-deployment.mjs` подтвердил `/api/health` 200 с проверкой JSON, `/login` 200 с HTML, `/history` 307 на вход. Время 1 146, 1 609 и 308 мс соответственно. |
-| GitHub и Vercel | Для `e23e8af` зафиксирован [успешный статус Vercel](https://vercel.com/mariaveshikova-debug/karman/4H9txYiJkwqoAQ6viG5WYqHGfq8g). У открытого [PR №2](https://github.com/mariaveshikova-debug/karman/pull/2) на `34a064f` зелёные [Actions](https://github.com/mariaveshikova-debug/karman/actions/runs/49644375886) и [Preview](https://vercel.com/mariaveshikova-debug/karman/8zFw2oR9iwzLTftfuqCaAqgyJbBh). |
-| Мониторинг | [Снимок события](kt4-monitoring-error.webp.png) и [отчёт](verification.md) фиксируют ошибку конфигурации Supabase при входе и восстановление диагностического Preview. |
-| Откат Production | GitHub Deployments вернул пустой список. Статус Vercel у коммита не показывает историю переключений домена. На момент проверки в репозитории отсутствует снимок списка деплоев, по которому можно подтвердить Instant Rollback и возврат автодеплоя. |
-
-Для завершения проверить в Vercel **Deployments → Production** с историей переключений и привязкой постоянного домена. Сохранить в `docs/` снимок списка с предыдущим и восстановленным деплоем. При необходимости приложить событие Undo Rollback и следующий автоматический деплой из main. В журнал внести отдельной записью фактические дату, причину или учебную цель, версии и результат проверки после переключения. До подтверждения не приписывать ошибку из Preview рабочей версии.
+Использовать отдельный проект Supabase и две сборки одного итогового SHA. Сначала проверить версию с планированием и отключённым советом, затем включить совет и пересобрать этот SHA. При сбое модели вернуть совместимую сборку с советом, отключённым на момент сборки. Не подключать КТ‑4 к новой базе. [Порядок выпуска и восстановления](specs/budget-rollout.md) · [Защита проекта](specs/defense-release.md).

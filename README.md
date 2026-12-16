@@ -6,7 +6,7 @@
 
 ## Версии и сдача
 
-[Материалы курса и ссылки](docs/submission.md) · [Публичный домен](https://karman-beta.vercel.app) · [Результаты проверок](docs/verification.md)
+[Материалы курса и ссылки](docs/submission.md) · [Версия КТ‑4](https://github.com/mariaveshikova-debug/karman/commit/36c6dfd8b5b981f73fa949d4caddebef0810e034) · [Публичный домен](https://karman-beta.vercel.app) · [Результаты проверок](docs/verification.md)
 
 По умолчанию открывается деморежим КТ‑2 с тремя экранами и историей в текущем браузере. В режиме Supabase доступны вход, роли и работа с расходами. В итоговой конфигурации можно завести счета и карманы, составить планы, проверить покупку и получить пояснение Gemma.
 
