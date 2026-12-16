@@ -23,7 +23,8 @@ export function buildAdviceContext(
     : subject.kind === "forecast-blocked" && subject.issue.kind !== "overdue" ? subject.issue.date : null;
   const horizon = [monthEnd.toISOString().slice(0, 10), date, comparisonDate, riskDate]
     .reduce<string>((latest, day) => (day && day > latest ? day : latest), snapshot.today);
-  const plans = snapshot.plans.filter((plan) => plan.status === "pending" && plan.due_on >= snapshot.today && plan.due_on <= horizon);
+  const plans = snapshot.plans.filter((plan) => plan.status === "pending" && plan.due_on >= snapshot.today && plan.due_on <= horizon)
+    .sort((a, b) => a.due_on.localeCompare(b.due_on));
   const income = plans.filter((plan) => plan.kind === "income");
   const payments = plans.filter((plan) => plan.kind === "expense");
   const nextIncome = income[0];

@@ -61,13 +61,8 @@ const api = createServer(async (request, response) => {
       const payload = JSON.parse(Buffer.concat(body).toString());
       const input = JSON.parse(payload.messages[1].content);
       adviceCalls++;
-      if (legacyAdviceGateway) {
-        if (input.version) return send(400, { error: "Invalid advice input" });
-        assert(!Object.hasOwn(input, "facts"));
-        assert.equal(input.outcome, "risk");
-        return send(200, { message: { content: '{"explanation":"limit_pressure","orderedOptions":["review_limits","lower_price"]}' } });
-      }
-      assert.equal(input.version, "context-v1");
+      assert.equal(input.version, "context-v2");
+      if (legacyAdviceGateway) return send(400, { error: "Invalid advice input" });
       assert.equal(typeof input.facts.free_now, "number");
       assert.equal(typeof input.facts.planned_payments, "number");
       assert(!payload.messages[1].content.includes(user.email));
@@ -76,11 +71,12 @@ const api = createServer(async (request, response) => {
         assert.deepEqual(input.reasons, ["limit_pressure"]);
         assert.equal(input.facts.limit_headroom, 500000);
         const content = JSON.stringify({
-          recommendation: "При свободных {{free_now}} покупка за {{purchase_cost}} уменьшит запас на расходы. Сохраните запас в пределах {{limit_headroom}}.",
-          options: [
-            { option: "review_limits", explanation: "Сверьте остаток лимитов {{limit_headroom}}, если ожидаете другие траты." },
-            { option: "lower_price", explanation: "Выберите товар до {{lower_price}}, чтобы оставить больше свободных денег." },
-          ],
+          preferred: "lower_price",
+          recommendation: "Если впереди обычные траты, поищите более дешёвый вариант, чтобы сохранить запас.",
+          comparisons: {
+            review_limits: "Сверьте остаток лимитов, если ожидаете другие траты.",
+            lower_price: "Скидка поможет оставить достаточно денег на повседневные расходы.",
+          },
         });
         return send(adviceStatus, { message: { content } });
       }
@@ -88,11 +84,9 @@ const api = createServer(async (request, response) => {
       assert.equal(input.facts.purchase_cost, 1500000);
       assert.equal(input.facts.planned_payments, 500000);
       const content = JSON.stringify({
-        recommendation: "На покупку за {{purchase_cost}} при свободных {{free_now}} сейчас не хватит. Ориентируйтесь на поступление к выбранному дню.",
-        options: [
-          { option: "review_plans", explanation: "Проверьте ожидаемые поступления {{expected_income}} перед покупкой." },
-          { option: "buy_as_planned", explanation: "К выбранному дню после покупки может остаться {{purchase_remainder}}." },
-        ],
+        preferred: "buy_as_planned",
+        recommendation: "Ориентируйтесь на поступление к выбранному дню. Не расходуйте резерв на оплату жилья.",
+        comparisons: { buy_as_planned: "Проверьте ожидаемые поступления перед покупкой, иначе может не хватить на взнос." },
       });
       return setTimeout(() => send(adviceStatus, { message: { content } }), 350);
     }
@@ -271,7 +265,7 @@ async function journey(page) {
   await page.getByRole("button", { name: "Повторить запрос совета" }).click();
   await expect(page.getByText(/Ориентируйтесь на поступление к выбранному дню/)).toBeVisible();
   await expect(page.getByText(/Проверьте ожидаемые поступления/)).toBeVisible();
-  await expect(page.getByRole("link", { name: "Открыть планы и уточнить даты или суммы" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Сверить итог проверки" })).toBeVisible();
   await expect(page.getByText("Бюджет обновился. Показан актуальный результат.")).toBeVisible();
   await expect(page.getByText(/^100\s₽$/)).toBeVisible();
   assert.equal(adviceCalls, 3);
@@ -331,7 +325,7 @@ async function journey(page) {
   await page.getByLabel("Стоимость").fill("12 000");
   await page.getByRole("button", { name: "Проверить покупку" }).click();
   await page.getByRole("button", { name: "Получить совет" }).click();
-  await expect(page.getByText(/Gemma выбрала варианты/)).toBeVisible();
+  await expect(page.getByText(/Пояснение Gemma сейчас недоступно/)).toBeVisible();
   await expect(page.getByRole("link", { name: "Проверить оставшиеся месячные лимиты" })).toBeVisible();
   assert.equal((await history()).length, 2);
   await page.goto("/plans/budgets");
@@ -409,7 +403,7 @@ async function journey(page) {
     await page.goto(`/purchase-check?advice=${mode}`);
     await expect(page.getByRole("heading", { name: title })).toBeVisible();
   }
-  assert.equal(adviceCalls, 6);
+  assert.equal(adviceCalls, 5);
   console.log("Совет: загрузка, ошибка, таймаут, повтор и демо-URL прошли; бюджет и история совпали.");
   console.log("Создание счёта, кармана и планов, проверка без записи, исполнение резерва и история прошли.");
 }

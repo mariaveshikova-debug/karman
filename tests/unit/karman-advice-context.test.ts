@@ -99,22 +99,13 @@ test("ошибка в одном пояснении сохраняет пров�
 test.each([
   [400, "Invalid advice input"],
   [502, "Ollama unavailable"],
-])("шлюз с ответом %i на context-v1 получает совместимый запрос без контекста", async (status, error) => {
+])("после HTTP %i приложение не отправляет повторный запрос без бюджета", async (status, error) => {
   vi.stubEnv("KARMAN_OLLAMA_URL", "http://127.0.0.1:11435/api/chat");
-  const fetchMock = vi.fn()
-    .mockResolvedValueOnce(Response.json({ error }, { status }))
-    .mockResolvedValueOnce(Response.json({ message: { content: JSON.stringify({
-      explanation: context.reasons[0], orderedOptions: ["check_later"],
-    }) } }));
+  const fetchMock = vi.fn().mockResolvedValueOnce(Response.json({ error }, { status }));
   vi.stubGlobal("fetch", fetchMock);
-  const response = await requestContextAdvice(context, true);
-  expect(response.kind).toBe("legacy");
-  expect(fetchMock).toHaveBeenCalledTimes(2);
+  const response = await requestContextAdvice(context);
+  expect(response.kind).toBe(status === 400 ? "context-unsupported" : "context-upstream");
+  expect(fetchMock).toHaveBeenCalledTimes(1);
   const first = JSON.parse(fetchMock.mock.calls[0][1].body);
-  const second = JSON.parse(fetchMock.mock.calls[1][1].body);
   expect(JSON.parse(first.messages[1].content)).toEqual(context);
-  expect(JSON.parse(second.messages[1].content)).toEqual({
-    outcome: context.outcome, reasons: context.reasons, options: context.options,
-  });
-  expect(fetchMock.mock.calls[0][1].signal).toBe(fetchMock.mock.calls[1][1].signal);
 });

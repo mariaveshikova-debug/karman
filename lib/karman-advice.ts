@@ -30,7 +30,7 @@ export interface AdviceSelection {
 
 export interface AdviceText {
   explanation: string;
-  options: { text: string; href: string; explanation?: string }[];
+  options: { text: string; href: string; explanation?: string; evidence?: string }[];
 }
 
 export type AdviceState = { kind: "initial" } | {
@@ -39,7 +39,7 @@ export type AdviceState = { kind: "initial" } | {
   updated?: boolean;
 } | {
   kind: "success"; checked: AdviceSubject; updated: boolean; advice: AdviceText;
-  source?: "legacy" | "mixed" | "calculation";
+  source?: "mixed" | "calculation";
 };
 
 export function getAdviceInput(subject: AdviceSubject, hasSavings: boolean): AdviceInput {

@@ -5,7 +5,8 @@ import { forecastPurchase, isBudgetDate, todayInMoscow, type BudgetSnapshot } fr
 import { isBudgetPlanningEnabled } from "@/lib/supabase/config";
 import { readPurchaseBudget } from "@/lib/supabase/purchase-budget";
 import type { AdviceState } from "@/lib/karman-advice";
-import { buildAdviceContext, recoverContextAdvice, validateContextAdvice } from "@/lib/karman-advice-context";
+import { prepareConsultation } from "@/lib/karman-advice-scenarios";
+import { composeAdvice } from "@/lib/karman-advice-response";
 import { isAdviceEnabled, requestContextAdvice } from "@/lib/ollama";
 
 async function assessPurchase(form: FormData): Promise<{
@@ -61,19 +62,17 @@ export async function getPurchaseAdvice(previous: string, _state: AdviceState, f
   }
   const updated = previous !== JSON.stringify(checked);
   try {
-    const input = buildAdviceContext(checked, context.snapshot, context.cost, context.date, context.forecast);
-    const response = await requestContextAdvice(input, true);
+    const consultation = prepareConsultation(checked, context.snapshot, context.cost, context.date, context.forecast);
+    const response = await requestContextAdvice(consultation.input);
     if (response.kind === "success") {
-      const advice = validateContextAdvice(response.value, input, checked);
-      if (advice) return { kind: "success", checked, updated, advice };
-      console.warn("[karman-advice] context_validation_failed");
-      return { kind: "success", checked, updated, ...recoverContextAdvice(input, checked, response.value) };
+      const result = composeAdvice(consultation, response.value);
+      if (result.source) console.warn("[karman-advice] context_validation_failed", result.source);
+      return { kind: "success", checked, updated, ...result };
     }
-    if (response.kind === "legacy" || response.kind === "invalid-response" ||
+    if (response.kind === "invalid-response" ||
         response.kind === "context-unsupported" || response.kind === "context-upstream") {
       console.warn("[karman-advice] context_recovery", response.kind);
-      const selection = response.kind === "legacy" ? response.selection : undefined;
-      return { kind: "success", checked, updated, ...recoverContextAdvice(input, checked, undefined, selection) };
+      return { kind: "success", checked, updated, ...composeAdvice(consultation) };
     }
     console.warn("[karman-advice] context_request_failed", response.kind, "status" in response ? response.status : undefined);
     return { kind: response.kind, checked, updated };

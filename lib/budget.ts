@@ -224,9 +224,11 @@ export function forecastPurchase(snapshot: BudgetSnapshot, costKopecks: number, 
   const coverage = snapshot.schedules?.map(({ id }) => lastScheduled.get(id) ?? snapshot.today).sort()[0];
   return {
     ...selected, current, earliestDate, hasProjectionData, risk: risk ?? limitRisk, limitRisk,
+    minimum, minimumDate: following.find((point) => point.available === minimum)?.date,
+    limitHeadroom, projectionIssue: issue,
     safeDate: overdue || (safeDate && coverage && safeDate > coverage) ? null : safeDate, incomplete: overdue && !date,
     coverageEnd: date && coverage && date > coverage ? coverage : null,
-    safePrice: Math.max(0, Math.min(minimum, limitRisk ? limitSafePrice : minimum)),
+    safePrice: Math.max(0, Math.min(minimum, limitSafePrice)),
     releaseAmount: gap > 0 && !firstGap?.issue && !selected.issue ? Math.min(gap, savingsAvailable) : 0,
     gap,
     movableSavingsPlan: !firstGap?.issue && !selected.issue && movableSavingsPlan

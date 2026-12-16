@@ -162,16 +162,16 @@ function PurchaseAnswer({ initial, fields, headingRef, onEditBlocked }: {
         {!pending && state.kind === "success" && state.advice && (
           <div className="grid gap-ui-8" role="status">
             {state.source && <p className="pocket-description">
-              {state.source === "legacy" ? "Gemma выбрала варианты. Суммы и пояснения рассчитаны Карманом."
-                : state.source === "mixed" ? "Совет Gemma дополнен проверенным расчётом Кармана."
+              {state.source === "mixed" ? "Совет Gemma дополнен проверенным расчётом Кармана."
                   : "Варианты рассчитаны Карманом. Пояснение Gemma сейчас недоступно."}
             </p>}
             <p>{state.advice.explanation}</p>
-            <ul className="grid gap-ui-8">
-              {state.advice.options.map(({ href, text, explanation }) => (
-                <li className="grid gap-ui-4" key={text}>
+            <ul className="grid gap-ui-16">
+              {state.advice.options.map(({ href, text, explanation, evidence }) => (
+                <li className="grid gap-ui-4" key={href}>
+                  {explanation && <p>{explanation}</p>}
+                  {evidence && <p className="pocket-description">{evidence}</p>}
                   <Link href={href} className="text-primary-ink underline">{text}</Link>
-                  {explanation && <p className="pocket-description">{explanation}</p>}
                 </li>
               ))}
             </ul>

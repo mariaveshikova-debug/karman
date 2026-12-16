@@ -78,18 +78,8 @@ export async function requestOllamaAdvice(input: AdviceInput) {
   return selection ? { kind: "success", selection } as const : { kind: "error" } as const;
 }
 
-export async function requestContextAdvice(input: ContextAdviceInput, allowLegacy = false) {
+export async function requestContextAdvice(input: ContextAdviceInput) {
   const settings = readOllamaSettings();
   if (!settings) return { kind: "error", status: undefined } as const;
-  const deadline = AbortSignal.timeout(settings.timeoutMs);
-  const response = await requestAdvice(input, settings, deadline);
-  if (!allowLegacy || (response.kind !== "context-unsupported" && response.kind !== "context-upstream")) return response;
-
-  const legacy: AdviceInput = {
-    outcome: input.outcome, reasons: input.reasons, options: input.options.filter((option) => option !== "buy_as_planned"),
-  };
-  const retry = await requestAdvice(legacy, settings, deadline);
-  if (retry.kind !== "success") return response;
-  const selection = validateAdviceSelection(retry.value, legacy);
-  return selection ? { kind: "legacy", selection } as const : response;
+  return requestAdvice(input, settings, AbortSignal.timeout(settings.timeoutMs));
 }

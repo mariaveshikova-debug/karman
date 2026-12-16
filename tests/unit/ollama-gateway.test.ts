@@ -2,6 +2,7 @@ import { once } from "node:events";
 import { expect, test, vi } from "vitest";
 import { makeOllamaRequest } from "@/lib/ollama-request.mjs";
 import { createOllamaGateway } from "../../scripts/ollama-gateway.mjs";
+import { cases, consult } from "../evaluation/advice-scenarios";
 
 test("шлюз закрывает остальные пути и модели, проверяет токен и пересобирает upstream-запрос", async () => {
   const token = "x".repeat(32);
@@ -44,6 +45,13 @@ test("шлюз закрывает остальные пути и модели, �
       role: "user", content: JSON.stringify({ ...JSON.parse(contextual.messages[1].content),
         facts: { ...facts, payment_title: "private" } }),
     }] })).status).toBe(400);
+    for (const item of cases) {
+      const decision = makeOllamaRequest(model, consult(item).input);
+      expect((await send(decision)).status).toBe(200);
+      expect(forward).toHaveBeenLastCalledWith("http://127.0.0.1:11434/api/chat", expect.objectContaining({
+        body: JSON.stringify(decision),
+      }));
+    }
   } finally {
     api.close();
   }
